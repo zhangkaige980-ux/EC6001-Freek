@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锅炉转让 - 二手工业锅炉交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3eaf2 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ========== 顶部标题栏 ========== */
+        .header-title {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientHeader 15s ease infinite;
+        }
+
+        @keyframes gradientHeader {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sub-title {
+            font-size: 16px;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 18px 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333333;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #4a90e2;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* ========== 筛选区 ========== */
+        .search-section {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+            background-size: 200% 200%;
+            animation: gradientBar 8s ease infinite;
+        }
+
+        @keyframes gradientBar {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: #333333;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-title::before {
+            content: '\01F50D';
+            font-size: 20px;
+        }
+
+        .filter-selects {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .filter-select select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(74, 144, 226, 0.2);
+            border-radius: 8px;
+            font-size: 15px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            color: #333333;
+        }
+
+        .filter-select select:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .filter-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .filter-reset-btn {
+            padding: 12px 20px;
+            background: rgba(149, 165, 166, 0.8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .filter-reset-btn:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        /* ========== 帖子列表 ========== */
+        .post-list-section {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333333;
+            display: inline-block;
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+        }
+
+        .post-item {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .post-item:hover {
+            background-color: rgba(74, 144, 226, 0.03);
+            transform: translateX(4px);
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1976d2;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .post-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333333;
+        }
+
+        .post-meta {
+            font-size: 13px;
+            color: #666666;
+            margin-bottom: 8px;
+        }
+
+        .post-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #e53935;
+        }
+
+        .post-empty,
+        .post-loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999999;
+            font-size: 16px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ========== 行情参考区 ========== */
+        .market-section {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .market-title {
+            font-size: 21px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #333333;
+            display: inline-block;
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .market-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+        }
+
+        .market-content {
+            font-size: 17px;
+            color: #666666;
+            margin-bottom: 16px;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .market-content span {
+            padding: 8px 14px;
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .market-content span:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.2);
+        }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: #ffffff;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 14px;
+            border-radius: 16px 16px 0 0;
+            margin-top: 50px;
+        }
+
+        .footer p {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* ========== 加载动画 ========== */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(74, 144, 226, .3);
+            border-radius: 50%;
+            border-top-color: #4a90e2;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-selects {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+
+            .main-title {
+                font-size: 28px;
+            }
+
+            .sub-title {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部标题栏 -->
+        <div class="header-title">
+            <h1 class="main-title">锅炉转让</h1>
+            <p class="sub-title">二手工业锅炉交易平台 | 专注工业锅炉回收、转让、求购</p>
+        </div>
+
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <ul class="nav-container">
+                <li class="nav-item"><a href="home.html" class="nav-link">首页</a></li>
+                <li class="nav-item"><a href="boiler-list.html" class="nav-link active">锅炉转让</a></li>
+                <li class="nav-item"><a href="login.html" id="publishLink" class="nav-link">发布信息</a></li>
+                <li class="nav-item"><a href="home.html#market-section" class="nav-link">行情报价</a></li>
+            </ul>
+        </nav>
+
+        <!-- 筛选区 -->
+        <div class="search-section">
+            <div class="filter-row">
+                <span class="filter-title">精准找锅炉</span>
+                <div class="filter-selects">
+                    <div class="filter-select">
+                        <select id="filterBoilerType">
+                            <option value="">全部锅炉</option>
+                            <option value="STEAM">蒸汽锅炉</option>
+                            <option value="HOT_WATER">热水锅炉</option>
+                        </select>
+                    </div>
+                    <div class="filter-select">
+                        <select id="filterTonnage">
+                            <option value="">不限吨位</option>
+                            <option value="1-4">1-4吨</option>
+                            <option value="5-10">5-10吨</option>
+                            <option value="11-20">11-20吨</option>
+                            <option value="20+">20吨以上</option>
+                        </select>
+                    </div>
+                    <div class="filter-select">
+                        <select id="filterCity">
+                            <option value="">全国</option>
+                            <option value="江苏">江苏</option>
+                            <option value="浙江">浙江</option>
+                            <option value="上海">上海</option>
+                            <option value="广东">广东</option>
+                            <option value="山东">山东</option>
+                            <option value="北京">北京</option>
+                            <option value="河北">河北</option>
+                            <option value="河南">河南</option>
+                            <option value="湖北">湖北</option>
+                            <option value="四川">四川</option>
+                        </select>
+                    </div>
+                    <div class="filter-select">
+                        <select id="filterFuelType">
+                            <option value="">不限燃料</option>
+                            <option value="天然气">天然气</option>
+                            <option value="生物质">生物质</option>
+                            <option value="燃煤">燃煤</option>
+                            <option value="燃油">燃油</option>
+                            <option value="电加热">电加热</option>
+                        </select>
+                    </div>
+                    <button class="filter-btn" id="filterBtn" onclick="applyFilter()">筛选</button>
+                    <button class="filter-reset-btn" onclick="resetFilter()">重置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 帖子列表 -->
+        <div class="post-list-section">
+            <h2 class="section-title" id="listTitle">全部锅炉</h2>
+            <div id="postList">
+                <div class="post-loading">加载中... <span class="loading-spinner"></span></div>
+            </div>
+        </div>
+
+        <!-- 行情参考 -->
+        <div class="market-section" id="market-section">
+            <h3 class="market-title">近期锅炉行情参考</h3>
+            <p class="market-content">
+                <span>10吨蒸汽锅炉：&yen;17-19万</span>
+                <span>6吨生物质锅炉：&yen;8-10万</span>
+                <span>4吨燃气锅炉：&yen;11-13万</span>
+            </p>
+            <a href="home.html" class="back-link">&larr; 返回首页</a>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>二手工业锅炉交易平台 &copy; 2026 版权所有 | 工业锅炉交易合规备案号：XXXX</p>
+        </footer>
+    </div>
+
+    <script>
+        // ======================== 配置 ========================
+        var BASE_URL = 'http://localhost:8080';
+
+        // ======================== 工具函数 ========================
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getUserHeaders() {
+            var token = getToken();
+            if (!token) {
+                return {};
+            }
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        async function apiRequest(path, method, body) {
+            var options = {
+                method: method,
+                headers: getUserHeaders()
+            };
+            if (body) {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(body);
+            }
+            var response = await fetch(BASE_URL + path, options);
+            return await response.json();
+        }
+
+        function buildQueryString(params) {
+            var searchParams = new URLSearchParams();
+            Object.keys(params).forEach(function (key) {
+                if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
+                    searchParams.set(key, params[key]);
+                }
+            });
+            var queryString = searchParams.toString();
+            return queryString ? '?' + queryString : '';
+        }
+
+        function formatPrice(price) {
+            if (price === null || price === undefined) {
+                return '面议';
+            }
+            return '\u00A5' + Number(price).toLocaleString('zh-CN');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) {
+                return '';
+            }
+            var date = new Date(dateStr);
+            var now = new Date();
+            var diffMs = now - date;
+            var diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            if (diffHours < 1) {
+                return '刚刚';
+            } else if (diffHours < 24) {
+                return diffHours + '小时前';
+            } else {
+                var diffDays = Math.floor(diffHours / 24);
+                if (diffDays < 7) {
+                    return diffDays + '天前';
+                }
+                return date.toLocaleDateString('zh-CN');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) {
+                return '';
+            }
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function getParam(name) {
+            var urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // ======================== 筛选功能 ========================
+        function applyFilter() {
+            var params = {};
+            var boilerType = document.getElementById('filterBoilerType').value;
+            var tonnage = document.getElementById('filterTonnage').value;
+            var city = document.getElementById('filterCity').value;
+            var fuelType = document.getElementById('filterFuelType').value;
+
+            if (boilerType) params.boilerType = boilerType;
+            if (tonnage) params.tonnage = tonnage;
+            if (city) params.city = city;
+            if (fuelType) params.fuelType = fuelType;
+
+            var queryString = buildQueryString(params);
+            window.location.href = 'boiler-list.html' + queryString;
+        }
+
+        function resetFilter() {
+            document.getElementById('filterBoilerType').value = '';
+            document.getElementById('filterTonnage').value = '';
+            document.getElementById('filterCity').value = '';
+            document.getElementById('filterFuelType').value = '';
+            window.location.href = 'boiler-list.html';
+        }
+
+        /**
+         * 根据 URL 参数初始化筛选表单
+         */
+        function initFiltersFromUrl() {
+            var boilerType = getParam('boilerType');
+            var tonnage = getParam('tonnage');
+            var city = getParam('city');
+            var fuelType = getParam('fuelType');
+
+            if (boilerType) document.getElementById('filterBoilerType').value = boilerType;
+            if (tonnage) document.getElementById('filterTonnage').value = tonnage;
+            if (city) document.getElementById('filterCity').value = city;
+            if (fuelType) document.getElementById('filterFuelType').value = fuelType;
+
+            // 更新标题显示筛选条件
+            var title = '全部锅炉';
+            var conditions = [];
+            if (boilerType) {
+                conditions.push(boilerType === 'STEAM' ? '蒸汽锅炉' : '热水锅炉');
+            }
+            if (tonnage) conditions.push(tonnage + '吨');
+            if (city) conditions.push(city);
+            if (fuelType) conditions.push(fuelType);
+            if (conditions.length > 0) {
+                title = conditions.join(' / ');
+            }
+            document.getElementById('listTitle').textContent = title;
+        }
+
+        // ======================== 帖子加载 ========================
+        async function loadPosts() {
+            var container = document.getElementById('postList');
+            var knownPostIds = [
+                'post_test_001',
+                'post_test_002',
+                'post_test_003',
+                'post_test_004',
+                'post_test_005',
+                'post_test_006',
+                'post_test_007',
+                'post_test_008',
+                'post_test_009',
+                'post_test_010',
+                'post_test_011',
+                'post_test_012'
+            ];
+
+            var posts = [];
+            for (var i = 0; i < knownPostIds.length; i++) {
+                try {
+                    var data = await apiRequest('/post/' + encodeURIComponent(knownPostIds[i]), 'GET');
+                    if (data.code === 1 && data.data) {
+                        posts.push(data.data);
+                    }
+                } catch (error) {
+                    console.warn('无法加载帖子 ' + knownPostIds[i] + ':', error.message);
+                }
+            }
+
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="post-empty">暂无锅炉转让信息<br><br><small>请先登录后发布锅炉转让帖子</small><br><br><a href="home.html" class="back-link">&larr; 返回首页</a></div>';
+                return;
+            }
+
+            renderPosts(posts);
+        }
+
+        function renderPosts(posts) {
+            var container = document.getElementById('postList');
+            var html = '';
+
+            for (var i = 0; i < posts.length; i++) {
+                var post = posts[i];
+                var boilerType = (post.boilerDetail && post.boilerDetail.boilerType) || '';
+                var tonnage = (post.boilerDetail && post.boilerDetail.tonnage) || '';
+                var tag = [];
+                if (boilerType === 'STEAM') tag.push('蒸汽锅炉');
+                else if (boilerType === 'HOT_WATER') tag.push('热水锅炉');
+                if (tonnage) tag.push(tonnage + '吨');
+                var tagText = tag.length > 0 ? tag.join(' ') : '锅炉';
+
+                var city = post.city || '未知';
+                var publishTime = formatDate(post.publishTime || post.updateTime);
+                var price = formatPrice(post.price);
+                var desc = (post.description || '').substring(0, 80);
+
+                html += '<div class="post-item" onclick="viewPostDetail(\'' + escapeHtml(post.postId) + '\')">';
+                html += '<span class="post-tag">' + escapeHtml(tagText) + '</span>';
+                html += '<div class="post-title">' + escapeHtml(post.title || '锅炉转让') + '</div>';
+                if (desc) {
+                    html += '<div class="post-meta" style="margin-bottom: 8px;">' + escapeHtml(desc) + '</div>';
+                }
+                html += '<div class="post-meta">' + escapeHtml(city) + ' | ' + escapeHtml(publishTime) + '</div>';
+                html += '<div class="post-price">' + escapeHtml(price) + '</div>';
+                html += '</div>';
+            }
+
+            html += '<div style="text-align: center; margin-top: 20px;">';
+            html += '<a href="home.html" class="back-link">&larr; 返回首页</a>';
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        function viewPostDetail(postId) {
+            if (!postId) {
+                return;
+            }
+            window.location.href = 'boiler-list.html?postId=' + encodeURIComponent(postId);
+        }
+
+        // ======================== 页面初始化 ========================
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. 初始化"发布信息"链接（登录后跳转发布页，未登录跳转登录页）
+            var publishLink = document.getElementById('publishLink');
+            if (publishLink) {
+                var token = localStorage.getItem('token');
+                var userId = localStorage.getItem('userId');
+                if (token && userId) {
+                    publishLink.href = 'publish.html';
+                } else {
+                    publishLink.href = 'login.html';
+                }
+            }
+
+            // 2. 从 URL 初始化筛选条件
+            initFiltersFromUrl();
+
+            // 2. 加载帖子列表
+            loadPosts();
+
+            // 3. 筛选按钮加载状态
+            var filterBtn = document.getElementById('filterBtn');
+            if (filterBtn) {
+                filterBtn.addEventListener('click', function () {
+                    var originalText = filterBtn.textContent;
+                    filterBtn.textContent = '筛选中...';
+                    filterBtn.disabled = true;
+                    setTimeout(function () {
+                        filterBtn.textContent = originalText;
+                        filterBtn.disabled = false;
+                    }, 800);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

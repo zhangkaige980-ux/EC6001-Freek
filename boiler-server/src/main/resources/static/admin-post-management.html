@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员帖子管理 - Boiler Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Filter Toolbar */
+        .filter-toolbar {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-primary {
+            background: #3498db;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        /* Post detail styles */
+        .post-detail-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-detail-section:last-child {
+            border-bottom: none;
+        }
+
+        .post-detail-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .post-detail-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .post-detail-label {
+            font-weight: 500;
+            color: #666;
+            min-width: 100px;
+        }
+
+        .post-detail-value {
+            color: #333;
+            flex: 1;
+        }
+
+        /* Table */
+        .table-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-info {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            font-weight: 500;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .page-size-select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.PUBLISHED {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-badge.PENDING_REVIEW {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-badge.APPROVED {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-badge.REJECTED {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .status-badge.BANNED {
+            background: #ffebee;
+            color: #d32f2f;
+            text-decoration: line-through;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-ban {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-ban:hover {
+            background: #c0392b;
+        }
+
+        .btn-ban:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-control[disabled] {
+            background: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.7;
+            color: #666;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading.show {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 3000;
+            animation: slideInRight 0.3s;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .toast.success {
+            background: #27ae60;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                min-width: 100%;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .table-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .pagination-controls {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <h1>管理员帖子管理</h1>
+                <div class="nav-buttons">
+                    <a href="admin-user-management-no-pagination.html" class="back-btn">← 返回用户管理</a>
+                </div>
+            </div>
+            <div class="user-info">
+                <span id="adminUsername">管理员</span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Filter Toolbar -->
+        <div class="filter-toolbar">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="cityFilter">城市</label>
+                    <input type="text" id="cityFilter" class="filter-input" placeholder="输入城市名称">
+                </div>
+                <div class="filter-group">
+                    <label for="boilerTypeFilter">锅炉类型</label>
+                    <select id="boilerTypeFilter" class="filter-select">
+                        <option value="">全部类型</option>
+                        <option value="HOT_WATER">热水锅炉</option>
+                        <option value="STEAM">蒸汽锅炉</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="brandFilter">品牌</label>
+                    <input type="text" id="brandFilter" class="filter-input" placeholder="输入锅炉品牌">
+                </div>
+                <div class="filter-group">
+                    <label for="sellerFilter">卖家ID</label>
+                    <input type="text" id="sellerFilter" class="filter-input" placeholder="输入卖家ID">
+                </div>
+                <div class="filter-group">
+                    <label for="fuelTypeFilter">燃料类型</label>
+                    <select id="fuelTypeFilter" class="filter-select">
+                        <option value="">全部燃料</option>
+                        <option value="GAS">燃气</option>
+                        <option value="OIL">燃油</option>
+                        <option value="COAL">燃煤</option>
+                        <option value="BIOMASS">生物质</option>
+                        <option value="ELECTRIC">电</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">帖子状态</label>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">全部状态</option>
+                        <option value="PUBLISHED">已发布</option>
+                        <option value="RESERVED">已预订</option>
+                        <option value="SOLD">已售出</option>
+                        <option value="DELISTED">已下架</option>
+                        <option value="BANNED">已封禁</option>
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn btn-primary" onclick="searchPosts()">查询</button>
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Table Container -->
+        <div class="table-container">
+            <div class="table-info" id="postCountDisplay">
+                加载中...
+                <div class="pagination-controls">
+                    <span>第 <span id="currentPageNum">1</span> 页，共 <span id="totalPages">1</span> 页</span>
+                    <button class="btn btn-secondary btn-small" id="prevPageBtn" onclick="changePage(-1)">上一页</button>
+                    <button class="btn btn-secondary btn-small" id="nextPageBtn" onclick="changePage(1)">下一页</button>
+                </div>
+            </div>
+            <table class="table" id="postTable">
+                <thead>
+                    <tr>
+                        <th>帖子ID</th>
+                        <th>标题</th>
+                        <th>价格</th>
+                        <th>城市</th>
+                        <th>锅炉类型</th>
+                        <th>品牌</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th>浏览量</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="postTableBody">
+                    <!-- Table content will be inserted here -->
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i>📋</i>
+                <p>暂无帖子数据</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ban Post Modal -->
+    <div class="modal" id="banPostModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">封禁帖子</h2>
+                <button class="modal-close" onclick="closeBanModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="banPostForm">
+                    <div class="form-group">
+                        <label>帖子ID</label>
+                        <input type="text" class="form-control" id="banPostId" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>帖子标题</label>
+                        <input type="text" class="form-control" id="banPostTitle" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>当前状态</label>
+                        <input type="text" class="form-control" id="banPostCurrentStatus" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>封禁原因 <span style="color: red;">*</span></label>
+                        <textarea class="form-control" id="banReason" rows="3" required placeholder="请输入封禁原因"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBanModal()">取消</button>
+                <button class="btn btn-danger" onclick="confirmBan()">确认封禁</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Post Detail Modal -->
+    <div class="modal" id="viewPostModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">帖子详情</h2>
+                <button class="modal-close" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="postDetailContent">
+                    <!-- Post details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script>
+        // Configuration
+        const BASE_URL = 'http://localhost:8080';
+        let currentUser = null;
+        let postList = [];
+        let currentPage = 1;
+                let totalPages = 1;
+        let currentFilters = {};
+        let currentSort = { field: 'updateTime', order: 'desc' };
+        let postToBan = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            resetFilters();
+            loadPosts();
+
+            // Add enter key support for search
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && e.target.closest('.filter-toolbar')) {
+                    searchPosts();
+                }
+            });
+        });
+
+        // Check admin authentication
+        function checkAdminAuth() {
+            const token = localStorage.getItem('admin_token');
+            console.log('检查 admin_token:', token ? '存在' : '不存在');
+
+            if (!token) {
+                console.log('没有 admin_token，跳转到登录页');
+                window.location.href = window.location.origin + '/login.html';
+                return;
+            }
+
+            // Verify admin token and get user info
+            fetch(`${BASE_URL}/user/profile/me`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('管理员验证返回数据:', data);
+                if (data.code === 1 && data.data && data.data.userType === 'ADMIN') {
+                    currentUser = data.data;
+                    document.getElementById('adminUsername').textContent = data.data.username + ' (管理员)';
+                } else {
+                    console.log('不是管理员用户，跳转到登录页');
+                    alert('您不是管理员用户，请重新登录');
+                    window.location.href = window.location.origin + '/login.html';
+                }
+            })
+            .catch(error => {
+                console.error('管理员验证失败:', error);
+                window.location.href = window.location.origin + '/login.html';
+            });
+        }
+
+        // Reset all filters
+        function resetFilters() {
+            document.getElementById('cityFilter').value = '';
+            document.getElementById('boilerTypeFilter').value = '';
+            document.getElementById('brandFilter').value = '';
+            document.getElementById('fuelTypeFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('sellerFilter').value = '';
+
+            currentFilters = {};
+            currentPage = 1;
+
+            loadPosts();
+        }
+
+        // Search posts
+        function searchPosts() {
+            currentFilters = {};
+
+            const city = document.getElementById('cityFilter').value;
+            const boilerType = document.getElementById('boilerTypeFilter').value;
+            const brand = document.getElementById('brandFilter').value;
+            const fuelType = document.getElementById('fuelTypeFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const sellerId = document.getElementById('sellerFilter').value;
+
+            if (city) currentFilters.city = city;
+            if (boilerType) currentFilters.boilerType = boilerType;
+            if (brand) currentFilters.brand = brand;
+            if (fuelType) currentFilters.fuelType = fuelType;
+            if (status) currentFilters.status = status;
+            if (sellerId) currentFilters.sellerId = sellerId;
+
+            currentPage = 1;
+            loadPosts();
+        }
+
+        // Load posts
+        function loadPosts() {
+            showLoading();
+
+            // 构建新的API URL
+            let url = `${BASE_URL}/post/admin/posts?pageNum=${currentPage}&pageSize=10`;
+
+            // 添加筛选条件
+            const city = document.getElementById('cityFilter').value;
+            const boilerType = document.getElementById('boilerTypeFilter').value;
+            const brand = document.getElementById('brandFilter').value;
+            const fuelType = document.getElementById('fuelTypeFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const sellerId = document.getElementById('sellerFilter').value;
+
+            // 调试信息：打印筛选条件
+            console.log('筛选条件:', { city, boilerType, brand, fuelType, status, sellerId });
+
+            // 只有当有值时才添加参数
+            if (city) url += `&city=${encodeURIComponent(city)}`;
+            if (boilerType) url += `&boilerType=${encodeURIComponent(boilerType)}`;
+            if (brand) url += `&brand=${encodeURIComponent(brand)}`;
+            if (fuelType) url += `&fuelType=${encodeURIComponent(fuelType)}`;
+            if (status) url += `&status=${encodeURIComponent(status)}`;
+            if (sellerId) url += `&sellerId=${encodeURIComponent(sellerId)}`;
+
+            
+            const token = localStorage.getItem('admin_token');
+
+            fetch(url, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                console.log('请求URL:', url);
+                console.log('响应状态:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                hideLoading();
+                console.log('接口返回完整数据:', data);
+                if (data.code === 1) {
+                    // 处理不同的返回数据结构
+                    if (Array.isArray(data.data)) {
+                        // 如果直接返回数组
+                        postList = data.data;
+                        console.log('使用直接数组格式，postList长度:', postList.length);
+                    } else if (data.data && data.data.records) {
+                        // 如果返回分页对象，records字段（符合MyBatis-Plus分页格式）
+                        postList = data.data.records;
+                        console.log('使用records字段，postList长度:', postList.length);
+
+                    // 调试：查看所有帖子的燃料类型
+                    console.log('=== 燃料类型调试信息 ===');
+                    postList.forEach((post, index) => {
+                        console.log(`帖子${index + 1} - ID: ${post.postId}, fuelType: ${post.fuelType}`);
+                    });
+                    console.log('=====================');
+                    } else if (data.data && data.data.content) {
+                        // 如果返回分页对象，content字段
+                        postList = data.data.content;
+                        console.log('使用content字段，postList长度:', postList.length);
+                    } else if (data.data && data.data.posts) {
+                        // 如果返回包含posts字段的对象
+                        postList = data.data.posts;
+                        console.log('使用posts字段，postList长度:', postList.length);
+                    } else if (data.data && data.data.data) {
+                        // 如果有嵌套的data字段
+                        postList = Array.isArray(data.data.data) ? data.data.data : [];
+                        console.log('使用嵌套data字段，postList长度:', postList.length);
+                    } else {
+                        // 默认情况，尝试将data.data转为数组
+                        postList = Array.isArray(data.data) ? data.data : [];
+                        console.log('使用默认处理，postList长度:', postList.length);
+                    }
+
+                    // 如果postList仍然为空，显示调试信息
+                    if (postList.length === 0) {
+                        console.warn('postList为空，可能的返回数据结构：', data);
+                    }
+
+                    // 计算总页数
+                    const totalCount = data.data.total || postList.length;
+                    totalPages = Math.ceil(totalCount / 10) || 1;
+                    currentPage = Math.min(currentPage, totalPages);
+
+                    // 保存 totalCount 用于分页显示
+                    window.currentTotalCount = totalCount;
+
+                    displayPosts();
+                    updatePaginationInfo();
+                } else {
+                    console.error('加载帖子失败:', data.msg);
+                    showToast('加载帖子失败：' + data.msg, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('加载帖子失败:', error);
+                showToast('加载帖子失败，请检查网络连接', 'error');
+            });
+        }
+
+        // Display posts in table
+        function displayPosts() {
+            const tbody = document.getElementById('postTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (postList.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            tbody.innerHTML = postList.map(post => `
+                <tr>
+                    <td>${post.postId}</td>
+                    <td>${post.boilerName || post.title || '无标题'}</td>
+                    <td>¥${post.price ? parseFloat(post.price).toFixed(2) : '0.00'}</td>
+                    <td>${getCityName(post.city)}</td>
+                    <td>${getBoilerTypeName(post.boilerType)}</td>
+                    <td>${post.brand || '-'}</td>
+                    <td><span class="status-badge ${post.status}">${getStatusName(post.status)}</span></td>
+                    <td>${formatDate(post.publishTime)}</td>
+                    <td>${post.viewCount || 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-small btn-primary" onclick="viewPostDetail('${post.postId}')">查看详情</button>
+                            ${post.status !== 'BANNED' && post.status !== 'SOLD' && post.status !== 'DELISTED' ?
+                                `<button class="btn-small btn-ban" onclick="showBanModal('${post.postId}', '${post.boilerName || post.title || '无标题'}', '${post.status}')">封禁</button>` :
+                                '<span style="color: #999;">已封禁</span>'
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update pagination information
+        function updatePaginationInfo() {
+            const totalCount = window.currentTotalCount || postList.length;
+            document.getElementById('postCountDisplay').innerHTML = `
+                共 ${totalCount} 条记录
+                <div class="pagination-controls">
+                    <span>第 ${currentPage} 页，共 ${totalPages} 页</span>
+                    <button class="btn btn-secondary btn-small" id="prevPageBtn" onclick="changePage(-1)" ${currentPage <= 1 ? 'disabled' : ''}>上一页</button>
+                    <button class="btn btn-secondary btn-small" id="nextPageBtn" onclick="changePage(1)" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                </div>
+            `;
+        }
+
+        // Change page
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                loadPosts();
+            }
+        }
+
+        
+        // View post detail
+        function viewPostDetail(postId) {
+            showLoading();
+
+            const token = localStorage.getItem('admin_token');
+
+            fetch(`${BASE_URL}/post/admin/posts/${postId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.code === 1) {
+                    displayPostDetail(data.data);
+                    document.getElementById('viewPostModal').classList.add('show');
+                } else {
+                    showToast('获取帖子详情失败：' + data.msg, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('获取帖子详情失败:', error);
+                showToast('获取帖子详情失败，请检查网络连接', 'error');
+            });
+        }
+
+        // Display post detail
+        function displayPostDetail(post) {
+            const content = document.getElementById('postDetailContent');
+
+            content.innerHTML = `
+                <div class="post-detail-section">
+                    <div class="post-detail-title">基本信息</div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">帖子ID：</span>
+                        <span class="post-detail-value">${post.postId}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">设备名称：</span>
+                        <span class="post-detail-value">${post.boilerName || post.title || '无标题'}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">价格：</span>
+                        <span class="post-detail-value">¥${post.price ? parseFloat(post.price).toFixed(2) : '0.00'}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">状态：</span>
+                        <span class="post-detail-value"><span class="status-badge ${post.status}">${getStatusName(post.status)}</span></span>
+                    </div>
+                </div>
+
+                <div class="post-detail-section">
+                    <div class="post-detail-title">锅炉信息</div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">锅炉类型：</span>
+                        <span class="post-detail-value">${getBoilerTypeName(post.boilerType)}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">品牌：</span>
+                        <span class="post-detail-value">${post.brand || '-'}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">吨位：</span>
+                        <span class="post-detail-value">${post.tonnage || '-'}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">燃料类型：</span>
+                        <span class="post-detail-value">${getFuelTypeName(post.fuelType)}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">所在地：</span>
+                        <span class="post-detail-value">${getCityName(post.city)}</span>
+                    </div>
+                </div>
+
+                <div class="post-detail-section">
+                    <div class="post-detail-title">卖家信息</div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">卖家ID：</span>
+                        <span class="post-detail-value">${post.sellerId || '-'}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">卖家名称：</span>
+                        <span class="post-detail-value">${post.sellerName || '-'}</span>
+                    </div>
+                </div>
+
+                <div class="post-detail-section">
+                    <div class="post-detail-title">时间信息</div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">发布时间：</span>
+                        <span class="post-detail-value">${formatDate(post.publishTime)}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">更新时间：</span>
+                        <span class="post-detail-value">${formatDate(post.updateTime)}</span>
+                    </div>
+                    <div class="post-detail-row">
+                        <span class="post-detail-label">浏览量：</span>
+                        <span class="post-detail-value">${post.viewCount || 0}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Close view modal
+        function closeViewModal() {
+            document.getElementById('viewPostModal').classList.remove('show');
+        }
+
+        // Show ban modal
+        function showBanModal(postId, title, currentStatus) {
+            postToBan = postId;
+            document.getElementById('banPostId').value = postId;
+            document.getElementById('banPostTitle').value = title;
+            document.getElementById('banPostCurrentStatus').value = getStatusName(currentStatus);
+            document.getElementById('banReason').value = '';
+
+            document.getElementById('banPostModal').classList.add('show');
+        }
+
+        // Close ban modal
+        function closeBanModal() {
+            document.getElementById('banPostModal').classList.remove('show');
+            postToBan = null;
+        }
+
+        // Confirm ban
+        function confirmBan() {
+            if (!postToBan) return;
+
+            const reason = document.getElementById('banReason').value.trim();
+            if (!reason) {
+                showToast('请输入封禁原因', 'error');
+                return;
+            }
+
+            const token = localStorage.getItem('admin_token');
+            const adminUserId = localStorage.getItem('userId');
+
+            // Use the dedicated admin ban endpoint
+            fetch(`${BASE_URL}/post/${postToBan}/ban?adminUserId=${adminUserId}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 1) {
+                    showToast('帖子封禁成功', 'success');
+                    closeBanModal();
+                    loadPosts(); // Refresh the list
+                } else {
+                    showToast('封禁失败：' + data.msg, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('封禁失败:', error);
+                showToast('封禁失败，请检查网络连接', 'error');
+            });
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('username');
+                window.location.href = window.location.origin + '/login.html';
+            }
+        }
+
+        // Helper functions
+        function getCityName(city) {
+            const cityMap = {
+                'GUANGZHOU': '广州',
+                'BEIJING': '北京',
+                'SHANGHAI': '上海',
+                'SHENZHEN': '深圳'
+            };
+            return cityMap[city] || city || '-';
+        }
+
+        function getBoilerTypeName(type) {
+            const typeMap = {
+                'HOT_WATER': '热水锅炉',
+                'STEAM': '蒸汽锅炉'
+            };
+            return typeMap[type] || type || '-';
+        }
+
+        function getFuelTypeName(type) {
+            const typeMap = {
+                'GAS': '燃气',
+                'OIL': '燃油',
+                'COAL': '燃煤',
+                'BIOMASS': '生物质',
+                'ELECTRIC': '电'
+            };
+            return typeMap[type] || type || '-';
+        }
+
+        function getStatusName(status) {
+            const statusMap = {
+                'PUBLISHED': '已发布',
+                'RESERVED': '已预订',
+                'SOLD': '已售出',
+                'DELISTED': '已下架',
+                'BANNED': '已封禁'
+            };
+            return statusMap[status] || status || '-';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { hour12: false });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        function showToast(message, type = 'info') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const banModal = document.getElementById('banPostModal');
+            const viewModal = document.getElementById('viewPostModal');
+
+            if (event.target === banModal) {
+                closeBanModal();
+            }
+            if (event.target === viewModal) {
+                closeViewModal();
+            }
+        }
+    </script>
+</body>
+</html>

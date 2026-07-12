@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的帖子 - 二手工业锅炉交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3eaf2 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== 顶部标题栏 ===== */
+        .header-title {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102,126,234,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientHeader 15s ease infinite;
+        }
+
+        @keyframes gradientHeader {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sub-title {
+            font-size: 16px;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            background-color: rgba(255,255,255,0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.08);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 18px 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(74,144,226,0.1);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333333;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #4a90e2;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* ===== 用户信息条 ===== */
+        .user-info-bar {
+            display: none;
+            background-color: white;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .user-info-bar.visible {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-info-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info-left .welcome-text {
+            font-size: 16px;
+            color: #666666;
+        }
+
+        .user-info-left .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .user-info-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-info-right a {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .user-info-right a:hover {
+            color: #357abd;
+            text-decoration: underline;
+        }
+
+        .logout-link {
+            color: #999999 !important;
+            cursor: pointer;
+        }
+
+        .logout-link:hover {
+            color: #e53935 !important;
+        }
+
+        /* ===== 快捷导航卡片 ===== */
+        .quick-nav {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .quick-nav a {
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #4a90e2;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .quick-nav a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74,144,226,0.15);
+        }
+
+        .quick-nav a.here {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+        }
+
+        /* ===== 卡片 ===== */
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+            background-size: 200% 200%;
+            animation: gradientBar 8s ease infinite;
+        }
+
+        @keyframes gradientBar {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 21px;
+            font-weight: 600;
+            color: #333333;
+            margin: 0;
+            display: inline-block;
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .card-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+        }
+
+        .card-content {
+            padding: 24px 30px;
+        }
+
+        /* ===== 帖子表格 ===== */
+        .post-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .post-table th {
+            background: #f8f9fa;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .post-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+            vertical-align: middle;
+        }
+
+        .post-table tr:hover {
+            background: #fafbfc;
+        }
+
+        .post-table .title-cell {
+            font-weight: 600;
+        }
+
+        .post-table .title-cell a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .post-table .title-cell a:hover {
+            color: #4a90e2;
+        }
+
+        .post-table .price-cell {
+            color: #e53935;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.published {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.reserved {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.sold {
+            background: #d6d8db;
+            color: #383d41;
+        }
+
+        .status-badge.delisted {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.banned {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-link {
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: color 0.3s ease;
+        }
+
+        .action-link:hover {
+            color: #357abd;
+            text-decoration: underline;
+        }
+
+        .action-link.danger {
+            color: #dc3545;
+        }
+
+        .action-link.danger:hover {
+            color: #c82333;
+        }
+
+        .action-link.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ===== 加载/空/错 ===== */
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 4px solid rgba(74,144,226,0.2);
+            border-radius: 50%;
+            border-top-color: #4a90e2;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #c62828;
+            background: #ffebee;
+            border-radius: 12px;
+        }
+
+        .error-state .retry-btn {
+            margin-top: 16px;
+            padding: 10px 28px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .error-state .retry-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+            font-size: 15px;
+        }
+
+        .empty-state .publish-link {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .empty-state .publish-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74,144,226,0.3);
+        }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: #ffffff;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 14px;
+            border-radius: 16px 16px 0 0;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .card-content {
+                padding: 16px;
+            }
+
+            .card-header {
+                padding: 16px 20px;
+            }
+
+            .post-table {
+                font-size: 13px;
+            }
+
+            .post-table th,
+            .post-table td {
+                padding: 10px 8px;
+            }
+
+            .main-title {
+                font-size: 28px;
+            }
+
+            .nav-item {
+                padding: 12px 16px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+
+            .user-info-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-nav {
+                flex-direction: column;
+            }
+
+            .quick-nav a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-title">
+        <h1 class="main-title">我的帖子</h1>
+        <p class="sub-title">管理已发布的锅炉转让信息</p>
+    </div>
+
+    <nav class="navbar">
+        <ul class="nav-container">
+            <li class="nav-item"><a href="home.html" class="nav-link">首页</a></li>
+            <li class="nav-item"><a href="publish.html" class="nav-link">发布信息</a></li>
+            <li class="nav-item"><a href="my-posts.html" class="nav-link active">我的帖子</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="user-info-bar" id="userInfoBar">
+            <div class="user-info-left">
+                <span class="welcome-text">欢迎您：</span>
+                <span class="user-name" id="userNameDisplay">用户</span>
+            </div>
+            <div class="user-info-right">
+                <a href="userDetail.html" id="myCenterLink">我的中心</a>
+                <span class="logout-link" onclick="logout()">退出登录</span>
+            </div>
+        </div>
+
+        <div class="quick-nav">
+            <a href="my-posts.html" class="here">我的帖子</a>
+            <a href="my-transactions.html">我的交易</a>
+            <a href="my-orders.html">我的订单</a>
+            <a href="publish.html">发布新帖</a>
+        </div>
+
+        <div class="card" id="mainCard">
+            <div class="card-header">
+                <h2 class="card-title">帖子列表</h2>
+            </div>
+            <div class="card-content" id="postListContainer">
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>二手工业锅炉交易平台 © 2026 版权所有</p>
+        </footer>
+    </div>
+
+    <script>
+        var BASE_URL = (window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin
+            : 'http://localhost:8080';
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getUserHeaders() {
+            var token = getToken();
+            if (!token) return {};
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatPrice(price) {
+            if (price === null || price === undefined) return '面议';
+            return '¥' + Number(price).toLocaleString('zh-CN');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleDateString('zh-CN');
+        }
+
+        function checkLoginStatus() {
+            var token = getToken();
+            var userId = localStorage.getItem('userId');
+            var bar = document.getElementById('userInfoBar');
+            if (token && userId) {
+                bar.classList.add('visible');
+                document.getElementById('userNameDisplay').textContent = localStorage.getItem('username') || '用户';
+                document.getElementById('myCenterLink').href = 'userDetail.html?userId=' + userId;
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('username');
+                localStorage.removeItem('admin_token');
+                window.location.href = 'home.html';
+            }
+        }
+
+        async function loadMyPosts() {
+            var userId = localStorage.getItem('userId');
+            if (!userId) {
+                showError('请先登录');
+                return;
+            }
+
+            try {
+                var resp = await fetch(BASE_URL + '/post/seller/' + encodeURIComponent(userId));
+                var data = await resp.json();
+                if (data.code !== 1) {
+                    throw new Error(data.msg || '获取帖子失败');
+                }
+                renderPosts(data.data || []);
+            } catch (e) {
+                showError('加载失败：' + e.message);
+            }
+        }
+
+        function renderPosts(posts) {
+            var container = document.getElementById('postListContainer');
+
+            if (!posts || posts.length === 0) {
+                container.innerHTML =
+                    '<div class="empty-state">' +
+                    '<p>还没有发布任何帖子</p>' +
+                    '<a href="publish.html" class="publish-link">立即发布</a>' +
+                    '</div>';
+                return;
+            }
+
+            var statusMap = {
+                'PUBLISHED': { label: '在售', cls: 'published' },
+                'RESERVED': { label: '已预订', cls: 'reserved' },
+                'SOLD': { label: '已售', cls: 'sold' },
+                'DELISTED': { label: '已下架', cls: 'delisted' },
+                'BANNED': { label: '已封禁', cls: 'banned' }
+            };
+
+            var rows = '';
+            for (var i = 0; i < posts.length; i++) {
+                var p = posts[i];
+                var st = statusMap[p.status] || { label: p.status || '未知', cls: '' };
+                var canDelist = p.status === 'PUBLISHED' || p.status === 'RESERVED';
+
+                rows +=
+                    '<tr>' +
+                    '<td class="title-cell"><a href="postDetail.html?postId=' + encodeURIComponent(p.postId) + '">' + escapeHtml(p.title || '锅炉转让') + '</a></td>' +
+                    '<td>' + escapeHtml(p.city || '-') + '</td>' +
+                    '<td class="price-cell">' + formatPrice(p.price) + '</td>' +
+                    '<td><span class="status-badge ' + st.cls + '">' + st.label + '</span></td>' +
+                    '<td>' + (p.viewCount || 0) + '</td>' +
+                    '<td>' + formatDate(p.publishTime) + '</td>' +
+                    '<td>' +
+                    '<a href="postDetail.html?postId=' + encodeURIComponent(p.postId) + '" class="action-link">查看</a>' +
+                    (canDelist
+                        ? '<span class="action-link danger" onclick="delistPost(\'' + escapeHtml(p.postId) + '\')">下架</span>'
+                        : '<span class="action-link disabled">下架</span>') +
+                    '</td>' +
+                    '</tr>';
+            }
+
+            container.innerHTML =
+                '<table class="post-table">' +
+                '<thead>' +
+                '<tr>' +
+                '<th>标题</th>' +
+                '<th>所在地</th>' +
+                '<th>价格</th>' +
+                '<th>状态</th>' +
+                '<th>浏览</th>' +
+                '<th>发布时间</th>' +
+                '<th>操作</th>' +
+                '</tr>' +
+                '</thead>' +
+                '<tbody>' + rows + '</tbody>' +
+                '</table>';
+        }
+
+        async function delistPost(postId) {
+            if (!confirm('确认下架该帖子？下架后将不再公开展示。')) return;
+
+            var userId = localStorage.getItem('userId');
+            try {
+                var resp = await fetch(
+                    BASE_URL + '/post/' + encodeURIComponent(postId) + '/delist?sellerId=' + encodeURIComponent(userId),
+                    { method: 'PUT', headers: getUserHeaders() }
+                );
+                var data = await resp.json();
+                if (data.code === 1) {
+                    alert('下架成功');
+                    loadMyPosts();
+                } else {
+                    alert('下架失败：' + (data.msg || '未知错误'));
+                }
+            } catch (e) {
+                alert('网络错误，请重试');
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('postListContainer').innerHTML =
+                '<div class="error-state">' +
+                '<p>⚠️ ' + escapeHtml(msg) + '</p>' +
+                '<button class="retry-btn" onclick="loadMyPosts()">重新加载</button>' +
+                '</div>';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            var token = getToken();
+            if (!token) {
+                showError('请先登录');
+                return;
+            }
+            loadMyPosts();
+        });
+    </script>
+</body>
+</html>

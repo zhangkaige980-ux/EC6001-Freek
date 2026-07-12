@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布锅炉信息 - 二手工业锅炉交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3eaf2 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ========== 顶部标题栏 ========== */
+        .header-title {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .main-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sub-title {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 18px 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333333;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #4a90e2;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* ========== 用户信息条 ========== */
+        .user-info-bar {
+            display: none;
+            background-color: white;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info-bar.visible {
+            display: flex;
+        }
+
+        .user-info-left .welcome-text {
+            font-size: 16px;
+            color: #666666;
+        }
+
+        .user-info-left .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .user-info-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-info-right a, .logout-link {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .user-info-right a:hover {
+            color: #357abd;
+            text-decoration: underline;
+        }
+
+        .logout-link {
+            color: #999999;
+        }
+
+        .logout-link:hover {
+            color: #e53935;
+        }
+
+        /* ========== 表单区域 ========== */
+        .form-section {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            margin: 30px 0;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .section-desc {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .form-grid-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #e53935;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            padding: 12px 16px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.12);
+            background-color: #fff;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input.error,
+        .form-select.error {
+            border-color: #e53935;
+        }
+
+        .field-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .field-error {
+            font-size: 12px;
+            color: #e53935;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .field-error.show {
+            display: block;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            margin: 30px 0;
+        }
+
+        .submit-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            padding: 14px 48px;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .cancel-btn {
+            padding: 14px 48px;
+            background: #fff;
+            color: #666;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            border-color: #4a90e2;
+            color: #4a90e2;
+        }
+
+        .result-message {
+            display: none;
+            text-align: center;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-message.success {
+            display: block;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .result-message.error {
+            display: block;
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .nav-item {
+                padding: 12px 15px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-title">
+        <h1 class="main-title">发布锅炉转让信息</h1>
+        <p class="sub-title">填写锅炉详情，发布转让信息</p>
+    </div>
+
+    <nav class="navbar">
+        <ul class="nav-container">
+            <li class="nav-item"><a href="home.html" class="nav-link">首页</a></li>
+            <li class="nav-item"><a href="boiler-list.html" class="nav-link">锅炉转让</a></li>
+            <li class="nav-item"><a href="publish.html" class="nav-link active">发布信息</a></li>
+            <li class="nav-item"><a href="home.html#market-section" class="nav-link">行情报价</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- 用户信息条 -->
+        <div class="user-info-bar" id="userInfoBar">
+            <div class="user-info-left">
+                <span class="welcome-text">欢迎您：</span>
+                <span class="user-name" id="userNameDisplay">用户</span>
+            </div>
+            <div class="user-info-right">
+                <a href="userDetail.html" id="myCenterLink">我的中心</a>
+                <span class="logout-link" onclick="logout()">退出登录</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 class="section-title">锅炉基本信息</h2>
+            <p class="section-desc">填写锅炉的基本信息，带 * 的为必填项</p>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="boilerType"><span class="required">*</span> 锅炉类型</label>
+                    <select id="boilerType" class="form-select" required>
+                        <option value="">请选择</option>
+                        <option value="STEAM">蒸汽锅炉</option>
+                        <option value="HOT_WATER">热水锅炉</option>
+                    </select>
+                    <div class="field-error" id="boilerTypeError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="brand"><span class="required">*</span> 品牌</label>
+                    <input type="text" id="brand" class="form-input" placeholder="如：方快锅炉、郑锅、杭锅">
+                    <div class="field-error" id="brandError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="model"><span class="required">*</span> 型号</label>
+                    <input type="text" id="model" class="form-input" placeholder="如：WNS10-1.25-Q">
+                    <div class="field-error" id="modelError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="fuelType"><span class="required">*</span> 燃料类型</label>
+                    <select id="fuelType" class="form-select" required>
+                        <option value="">请选择</option>
+                        <option value="天然气">天然气</option>
+                        <option value="柴油">柴油</option>
+                        <option value="煤">煤</option>
+                        <option value="生物质">生物质</option>
+                        <option value="电">电</option>
+                        <option value="重油">重油</option>
+                    </select>
+                    <div class="field-error" id="fuelTypeError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tonnage">吨位（吨）</label>
+                    <input type="number" id="tonnage" class="form-input" placeholder="如：10" step="0.1" min="0.1">
+                    <div class="field-error" id="tonnageError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="workingPressure"><span class="required">*</span> 工作压力（MPa）</label>
+                    <input type="number" id="workingPressure" class="form-input" placeholder="如：1.25" step="0.01" min="0.01">
+                    <div class="field-error" id="workingPressureError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="noxEmissions"><span class="required">*</span> 氮氧化物排放（mg/m³）</label>
+                    <input type="number" id="noxEmissions" class="form-input" placeholder="如：30" step="0.1" min="0.1">
+                    <div class="field-error" id="noxEmissionsError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="footprintArea"><span class="required">*</span> 占地面积（m²）</label>
+                    <input type="number" id="footprintArea" class="form-input" placeholder="如：12" step="0.1" min="0.1">
+                    <div class="field-error" id="footprintAreaError"></div>
+                </div>
+
+                <div class="form-group" id="evaporationGroup">
+                    <label class="form-label" for="evaporationCapacity"><span class="required">*</span> 蒸发量（t/h）</label>
+                    <input type="number" id="evaporationCapacity" class="form-input" placeholder="如：10" step="0.1" min="0.1">
+                    <div class="field-error" id="evaporationCapacityError"></div>
+                </div>
+
+                <div class="form-group" id="thermalPowerGroup" style="display:none;">
+                    <label class="form-label" for="ratedThermalPower"><span class="required">*</span> 额定热功率（kW）</label>
+                    <input type="number" id="ratedThermalPower" class="form-input" placeholder="如：7000" step="0.1" min="0.1">
+                    <div class="field-error" id="ratedThermalPowerError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="thermalEfficiency">热效率（%）</label>
+                    <input type="number" id="thermalEfficiency" class="form-input" placeholder="如：93.5" step="0.1" min="0.1">
+                    <div class="field-error" id="thermalEfficiencyError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="ratedOutletWaterTemperature">额定出水温度（℃）</label>
+                    <input type="number" id="ratedOutletWaterTemperature" class="form-input" placeholder="如：95" step="0.1" min="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="equipmentCondition"><span class="required">*</span> 设备成色</label>
+                    <select id="equipmentCondition" class="form-select" required>
+                        <option value="">请选择</option>
+                        <option value="良好">良好</option>
+                        <option value="优秀">优秀</option>
+                        <option value="一般">一般</option>
+                        <option value="需维修">需维修</option>
+                    </select>
+                    <div class="field-error" id="equipmentConditionError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="usageHours">使用时长（小时）</label>
+                    <input type="number" id="usageHours" class="form-input" placeholder="如：3000" step="1" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="manufactureStartDate"><span class="required">*</span> 生产开始日期</label>
+                    <input type="date" id="manufactureStartDate" class="form-input">
+                    <div class="field-error" id="manufactureStartDateError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="manufactureEndDate"><span class="required">*</span> 生产结束日期</label>
+                    <input type="date" id="manufactureEndDate" class="form-input">
+                    <div class="field-error" id="manufactureEndDateError"></div>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="applicationScenario">应用场景</label>
+                    <input type="text" id="applicationScenario" class="form-input" placeholder="如：化工、食品、纺织等行业">
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="testReport">检测报告</label>
+                    <input type="text" id="testReport" class="form-input" placeholder="检测报告编号或链接（选填）">
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <h2 class="section-title">帖子信息</h2>
+            <p class="section-desc">设置转让价格、城市等展示信息</p>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="title">帖子标题</label>
+                    <input type="text" id="title" class="form-input" placeholder="留空则自动生成（品牌+型号+锅炉类型）">
+                    <div class="field-hint">不填则自动生成，如：方快WNS10-1.25-Q 蒸汽锅炉</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="price"><span class="required">*</span> 转让价格（元）</label>
+                    <input type="number" id="price" class="form-input" placeholder="如：185000" step="0.01" min="0.01">
+                    <div class="field-error" id="priceError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="city">所在城市</label>
+                    <input type="text" id="city" class="form-input" placeholder="如：江苏、浙江杭州">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="mediaFiles">媒体文件</label>
+                    <input type="text" id="mediaFiles" class="form-input" placeholder="图片URL（多个用逗号分隔，选填）">
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="description">帖子描述</label>
+                    <textarea id="description" class="form-textarea" placeholder="详细描述锅炉的设备状况、包含辅机、质保服务等信息（选填）"></textarea>
+                </div>
+            </div>
+
+            <div class="submit-row">
+                <button type="button" class="cancel-btn" onclick="window.location.href='home.html'">取消</button>
+                <button type="button" class="submit-btn" id="submitBtn" onclick="submitPost()">发布信息</button>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // ======================== 配置 ========================
+        const BASE_URL = 'http://localhost:8080';
+
+        // ======================== 工具函数 ========================
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getUserHeaders() {
+            var token = getToken();
+            if (!token) {
+                return {};
+            }
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        // ======================== 登录状态 ========================
+        function checkLoginStatus() {
+            var token = getToken();
+            var userId = localStorage.getItem('userId');
+
+            if (token && userId) {
+                document.getElementById('userInfoBar').classList.add('visible');
+                var username = localStorage.getItem('username') || '用户';
+                document.getElementById('userNameDisplay').textContent = username;
+                document.getElementById('myCenterLink').href = 'userDetail.html?userId=' + userId;
+            } else {
+                document.getElementById('userInfoBar').classList.remove('visible');
+                // 未登录时重定向到登录页
+                localStorage.setItem('redirectUrl', window.location.href);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('redirectUrl');
+            window.location.href = 'home.html';
+        }
+
+        // ======================== 锅炉类型切换 ========================
+        document.getElementById('boilerType').addEventListener('change', function () {
+            var type = this.value;
+            var evaporationGroup = document.getElementById('evaporationGroup');
+            var thermalPowerGroup = document.getElementById('thermalPowerGroup');
+
+            if (type === 'STEAM') {
+                evaporationGroup.style.display = '';
+                thermalPowerGroup.style.display = 'none';
+            } else if (type === 'HOT_WATER') {
+                evaporationGroup.style.display = 'none';
+                thermalPowerGroup.style.display = '';
+            } else {
+                evaporationGroup.style.display = '';
+                thermalPowerGroup.style.display = 'none';
+            }
+        });
+
+        // ======================== 表单验证 ========================
+        function clearAllErrors() {
+            document.querySelectorAll('.field-error').forEach(function (el) {
+                el.classList.remove('show');
+                el.textContent = '';
+            });
+            document.querySelectorAll('.form-input.error, .form-select.error').forEach(function (el) {
+                el.classList.remove('error');
+            });
+        }
+
+        function showFieldError(fieldId, message) {
+            var field = document.getElementById(fieldId);
+            var errorEl = document.getElementById(fieldId + 'Error');
+            if (field) field.classList.add('error');
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.add('show');
+            }
+        }
+
+        function validateForm() {
+            clearAllErrors();
+            var isValid = true;
+
+            var boilerType = document.getElementById('boilerType').value.trim();
+            if (!boilerType) {
+                showFieldError('boilerType', '请选择锅炉类型');
+                isValid = false;
+            }
+
+            var brand = document.getElementById('brand').value.trim();
+            if (!brand) {
+                showFieldError('brand', '请输入品牌');
+                isValid = false;
+            }
+
+            var model = document.getElementById('model').value.trim();
+            if (!model) {
+                showFieldError('model', '请输入型号');
+                isValid = false;
+            }
+
+            var fuelType = document.getElementById('fuelType').value.trim();
+            if (!fuelType) {
+                showFieldError('fuelType', '请选择燃料类型');
+                isValid = false;
+            }
+
+            var workingPressure = parseFloat(document.getElementById('workingPressure').value);
+            if (!workingPressure || workingPressure <= 0) {
+                showFieldError('workingPressure', '工作压力必须大于 0');
+                isValid = false;
+            }
+
+            var noxEmissions = parseFloat(document.getElementById('noxEmissions').value);
+            if (!noxEmissions || noxEmissions <= 0) {
+                showFieldError('noxEmissions', '氮氧化物排放必须大于 0');
+                isValid = false;
+            }
+
+            var footprintArea = parseFloat(document.getElementById('footprintArea').value);
+            if (!footprintArea || footprintArea <= 0) {
+                showFieldError('footprintArea', '占地面积必须大于 0');
+                isValid = false;
+            }
+
+            var equipmentCondition = document.getElementById('equipmentCondition').value.trim();
+            if (!equipmentCondition) {
+                showFieldError('equipmentCondition', '请选择设备成色');
+                isValid = false;
+            }
+
+            if (boilerType === 'STEAM') {
+                var evap = parseFloat(document.getElementById('evaporationCapacity').value);
+                if (!evap || evap <= 0) {
+                    showFieldError('evaporationCapacity', '蒸发量必须大于 0');
+                    isValid = false;
+                }
+            } else if (boilerType === 'HOT_WATER') {
+                var thermalPower = parseFloat(document.getElementById('ratedThermalPower').value);
+                if (!thermalPower || thermalPower <= 0) {
+                    showFieldError('ratedThermalPower', '额定热功率必须大于 0');
+                    isValid = false;
+                }
+            }
+
+            var startDate = document.getElementById('manufactureStartDate').value.trim();
+            if (!startDate) {
+                showFieldError('manufactureStartDate', '请选择生产开始日期');
+                isValid = false;
+            }
+
+            var endDate = document.getElementById('manufactureEndDate').value.trim();
+            if (!endDate) {
+                showFieldError('manufactureEndDate', '请选择生产结束日期');
+                isValid = false;
+            }
+
+            if (startDate && endDate && endDate < startDate) {
+                showFieldError('manufactureEndDate', '结束日期不能早于开始日期');
+                isValid = false;
+            }
+
+            var tonnage = parseFloat(document.getElementById('tonnage').value);
+            if (tonnage !== undefined && !isNaN(tonnage) && tonnage <= 0) {
+                showFieldError('tonnage', '吨位必须大于 0');
+                isValid = false;
+            }
+
+            var thermalEfficiency = parseFloat(document.getElementById('thermalEfficiency').value);
+            if (thermalEfficiency !== undefined && !isNaN(thermalEfficiency) && thermalEfficiency <= 0) {
+                showFieldError('thermalEfficiency', '热效率必须大于 0');
+                isValid = false;
+            }
+
+            var usageHours = parseFloat(document.getElementById('usageHours').value);
+            if (usageHours !== undefined && !isNaN(usageHours) && usageHours < 0) {
+                showFieldError('usageHours', '使用时长不能为负数');
+                isValid = false;
+            }
+
+            var price = parseFloat(document.getElementById('price').value);
+            if (!price || price <= 0) {
+                showFieldError('price', '价格必须大于 0');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // ======================== 提交帖子 ========================
+        async function submitPost() {
+            if (!validateForm()) return;
+
+            var submitBtn = document.getElementById('submitBtn');
+            var resultMessage = document.getElementById('resultMessage');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+            resultMessage.className = 'result-message';
+
+            var sellerId = localStorage.getItem('userId');
+            if (!sellerId) {
+                resultMessage.className = 'result-message error';
+                resultMessage.textContent = '未获取到卖家信息，请重新登录';
+                resultMessage.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = '发布信息';
+                return;
+            }
+
+            var boilerType = document.getElementById('boilerType').value.trim();
+
+            var boilerDetail = {
+                model: document.getElementById('model').value.trim(),
+                brand: document.getElementById('brand').value.trim(),
+                boilerType: boilerType,
+                fuelType: document.getElementById('fuelType').value.trim(),
+                workingPressure: parseFloat(document.getElementById('workingPressure').value),
+                noxEmissions: parseFloat(document.getElementById('noxEmissions').value),
+                footprintArea: parseFloat(document.getElementById('footprintArea').value),
+                manufactureStartDate: document.getElementById('manufactureStartDate').value.trim(),
+                manufactureEndDate: document.getElementById('manufactureEndDate').value.trim(),
+                equipmentCondition: document.getElementById('equipmentCondition').value.trim()
+            };
+
+            // 吨位（选填）
+            var tonnage = parseFloat(document.getElementById('tonnage').value);
+            if (tonnage && tonnage > 0) boilerDetail.tonnage = tonnage;
+
+            // 蒸发量（蒸汽锅炉）
+            if (boilerType === 'STEAM') {
+                boilerDetail.evaporationCapacity = parseFloat(document.getElementById('evaporationCapacity').value);
+            }
+
+            // 额定热功率（热水锅炉）
+            if (boilerType === 'HOT_WATER') {
+                boilerDetail.ratedThermalPower = parseFloat(document.getElementById('ratedThermalPower').value);
+            }
+
+            // 可选字段
+            var thermalEfficiency = parseFloat(document.getElementById('thermalEfficiency').value);
+            if (thermalEfficiency && thermalEfficiency > 0) boilerDetail.thermalEfficiency = thermalEfficiency;
+
+            var usageHours = parseFloat(document.getElementById('usageHours').value);
+            if (usageHours !== undefined && !isNaN(usageHours) && usageHours >= 0) boilerDetail.usageHours = usageHours;
+
+            var ratedOutletWaterTemperature = parseFloat(document.getElementById('ratedOutletWaterTemperature').value);
+            if (ratedOutletWaterTemperature && ratedOutletWaterTemperature > 0) boilerDetail.ratedOutletWaterTemperature = ratedOutletWaterTemperature;
+
+            var applicationScenario = document.getElementById('applicationScenario').value.trim();
+            if (applicationScenario) boilerDetail.applicationScenario = applicationScenario;
+
+            var testReport = document.getElementById('testReport').value.trim();
+            if (testReport) boilerDetail.testReport = testReport;
+
+            var payload = {
+                sellerId: sellerId,
+                price: parseFloat(document.getElementById('price').value),
+                boilerDetail: boilerDetail
+            };
+
+            var title = document.getElementById('title').value.trim();
+            if (title) payload.title = title;
+
+            var city = document.getElementById('city').value.trim();
+            if (city) payload.city = city;
+
+            var description = document.getElementById('description').value.trim();
+            if (description) payload.description = description;
+
+            var mediaFiles = document.getElementById('mediaFiles').value.trim();
+            if (mediaFiles) payload.mediaFiles = mediaFiles;
+
+            try {
+                var response = await fetch(BASE_URL + '/post', {
+                    method: 'POST',
+                    headers: Object.assign({
+                        'Content-Type': 'application/json'
+                    }, getUserHeaders()),
+                    body: JSON.stringify(payload)
+                });
+
+                var data = await response.json();
+
+                if (data.code === 1) {
+                    resultMessage.className = 'result-message success';
+                    resultMessage.textContent = '发布成功！帖子ID：' + data.data.postId + '，状态：待审核。3秒后跳转到锅炉列表页...';
+                    resultMessage.style.display = 'block';
+
+                    setTimeout(function () {
+                        window.location.href = 'boiler-list.html';
+                    }, 3000);
+                } else {
+                    resultMessage.className = 'result-message error';
+                    resultMessage.textContent = '发布失败：' + (data.msg || '未知错误');
+                    resultMessage.style.display = 'block';
+                }
+            } catch (error) {
+                resultMessage.className = 'result-message error';
+                resultMessage.textContent = '网络错误，请稍后重试';
+                resultMessage.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '发布信息';
+            }
+        }
+
+        // ======================== 初始化 ========================
+        checkLoginStatus();
+    </script>
+</body>
+</html>

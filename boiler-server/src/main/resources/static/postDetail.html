@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帖子详情 - 二手工业锅炉交易平台</title>
+    <style>
+        /* ===== 全局样式（与 home.html 完全一致） ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3eaf2 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== 区块1：顶部标题栏（完全一致） ===== */
+        .header-title {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientHeader 15s ease infinite;
+        }
+
+        @keyframes gradientHeader {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sub-title {
+            font-size: 16px;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 区块2：导航栏（完全一致） ===== */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            padding: 18px 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333333;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #4a90e2;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* ===== 用户信息条（完全一致） ===== */
+        .user-info-bar {
+            display: none;
+            background-color: white;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .user-info-bar.visible {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-info-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info-left .welcome-text {
+            font-size: 16px;
+            color: #666666;
+        }
+
+        .user-info-left .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .user-info-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-info-right a {
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .user-info-right a:hover {
+            color: #357abd;
+            text-decoration: underline;
+        }
+
+        .logout-link {
+            color: #999999 !important;
+            cursor: pointer;
+        }
+
+        .logout-link:hover {
+            color: #e53935 !important;
+        }
+
+        /* ===== 卡片样式（与 userDetail.html 完全一致） ===== */
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+        }
+
+        /* 卡片顶部装饰条（与 userDetail 的 search-section 风格一致） */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+            background-size: 200% 200%;
+            animation: gradientBar 8s ease infinite;
+        }
+
+        @keyframes gradientBar {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .card-title {
+            font-size: 21px;
+            font-weight: 600;
+            color: #333333;
+            margin: 0;
+            display: inline-block;
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .card-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+        }
+
+        .card-content {
+            padding: 24px 30px;
+        }
+
+        /* ===== 帖子详情样式 ===== */
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .post-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333333;
+            flex: 1;
+        }
+
+        .post-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            background: #28a745;
+            white-space: nowrap;
+            margin-left: 16px;
+        }
+
+        .post-status.sold { background: #6c757d; }
+        .post-status.reserved { background: #ffc107; color: #333; }
+        .post-status.delisted { background: #dc3545; }
+        .post-status.banned { background: #dc3545; }
+
+        .post-price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #e53935;
+            margin: 10px 0 16px;
+        }
+
+        .post-meta {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .post-meta span {
+            margin-right: 20px;
+        }
+
+        .post-description {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #444;
+            margin: 16px 0 24px;
+            padding: 16px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* ===== 参数网格（与 qualification 的 form-grid 风格一致） ===== */
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 16px 0 24px;
+        }
+
+        .param-item {
+            background: #f8f9fa;
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        .param-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .param-label {
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .param-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-top: 2px;
+        }
+
+        /* ===== 卖家信息卡片（与 userDetail 风格一致） ===== */
+        .seller-info-card {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.05) 0%, rgba(53, 122, 189, 0.05) 100%);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 16px 0 24px;
+            border: 1px solid rgba(74, 144, 226, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .seller-info-card:hover {
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.08);
+        }
+
+        .seller-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #4a90e2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .seller-badge {
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: #28a745;
+            color: white;
+            font-weight: 500;
+        }
+
+        .seller-badge.pending { background: #ffc107; color: #333; }
+        .seller-badge.rejected { background: #dc3545; }
+
+        .seller-info-row {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .seller-info-row span {
+            margin-right: 20px;
+        }
+
+        /* ===== 操作按钮（与 userDetail 的 action-buttons 一致） ===== */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .action-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .action-btn.primary:hover {
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .action-btn.success:hover {
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: rgba(149, 165, 166, 0.8);
+            color: white;
+        }
+
+        .action-btn.secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .action-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .action-btn.login-btn {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .action-btn.login-btn:hover {
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        /* ===== 评价列表（与 userDetail 的 review-item 一致） ===== */
+        .review-item {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .review-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .review-rating {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .review-content {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .review-meta {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .review-empty {
+            text-align: center;
+            padding: 30px 20px;
+            color: #999;
+            font-size: 15px;
+        }
+
+        .load-more-wrap {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .view-all-link {
+            display: inline-block;
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .view-all-link:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== 加载/错误状态 ===== */
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 4px solid rgba(74, 144, 226, 0.2);
+            border-radius: 50%;
+            border-top-color: #4a90e2;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #c62828;
+            background: #ffebee;
+            border-radius: 12px;
+        }
+
+        .error-state .retry-btn {
+            margin-top: 16px;
+            padding: 10px 28px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .error-state .retry-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+
+        /* ===== 页脚（与 home.html 一致） ===== */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: #ffffff;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 14px;
+            border-radius: 16px 16px 0 0;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* ===== 响应式（与已有页面一致） ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .card-content {
+                padding: 20px 16px;
+            }
+
+            .card-header {
+                padding: 16px 20px;
+            }
+
+            .post-title {
+                font-size: 22px;
+            }
+
+            .post-header {
+                flex-direction: column;
+            }
+
+            .post-status {
+                margin-left: 0;
+                margin-top: 8px;
+                align-self: flex-start;
+            }
+
+            .post-price {
+                font-size: 24px;
+            }
+
+            .params-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .seller-info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .seller-info-row span {
+                margin-right: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .params-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-title {
+                font-size: 28px;
+            }
+
+            .sub-title {
+                font-size: 14px;
+            }
+
+            .nav-item {
+                padding: 12px 16px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+
+            .user-info-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== 顶部标题栏 ===== -->
+    <div class="header-title">
+        <h1 class="main-title">锅炉详情</h1>
+        <p class="sub-title">二手工业锅炉交易平台 · 真实货源 · 安全交易</p>
+    </div>
+
+    <!-- ===== 导航栏 ===== -->
+    <nav class="navbar">
+        <ul class="nav-container">
+            <li class="nav-item"><a href="home.html" class="nav-link">首页</a></li>
+            <li class="nav-item"><a href="boiler-list.html" class="nav-link">锅炉转让</a></li>
+            <li class="nav-item"><a href="publish.html" class="nav-link">发布信息</a></li>
+            <li class="nav-item"><a href="home.html#market-section" class="nav-link">行情报价</a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== 主体内容 ===== -->
+    <div class="container">
+        <!-- 用户信息条 -->
+        <div class="user-info-bar" id="userInfoBar">
+            <div class="user-info-left">
+                <span class="welcome-text">欢迎您：</span>
+                <span class="user-name" id="userNameDisplay">用户</span>
+            </div>
+            <div class="user-info-right">
+                <a href="my-posts.html">我的帖子</a>
+                <a href="my-transactions.html">我的交易</a>
+                <a href="my-orders.html">我的订单</a>
+                <a href="userDetail.html" id="myCenterLink">我的中心</a>
+                <span class="logout-link" onclick="logout()">退出登录</span>
+            </div>
+        </div>
+
+        <!-- 帖子详情容器 -->
+        <div id="postDetailContainer">
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <!-- ===== 页脚 ===== -->
+        <footer class="footer">
+            <p>二手工业锅炉交易平台 © 2026 版权所有 | 工业锅炉交易合规备案号：XXXX</p>
+        </footer>
+    </div>
+
+    <script>
+        // ======================== 配置 ========================
+        const BASE_URL = (window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin
+            : 'http://localhost:8080';
+
+        // ======================== 工具函数 ========================
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getUserHeaders() {
+            const token = getToken();
+            if (!token) return {};
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        function getUrlParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        function formatPrice(price) {
+            if (price === null || price === undefined) return '面议';
+            return '¥' + Number(price).toLocaleString('zh-CN');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ======================== 登录状态 ========================
+        function checkLoginStatus() {
+            const token = getToken();
+            const userId = localStorage.getItem('userId');
+            const bar = document.getElementById('userInfoBar');
+            if (token && userId) {
+                bar.classList.add('visible');
+                document.getElementById('userNameDisplay').textContent = localStorage.getItem('username') || '用户';
+                document.getElementById('myCenterLink').href = 'userDetail.html?userId=' + userId;
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('username');
+                localStorage.removeItem('admin_token');
+                window.location.href = 'home.html';
+            }
+        }
+
+        // ======================== API 调用 ========================
+        async function fetchPostDetail(postId) {
+            const response = await fetch(BASE_URL + '/post/' + encodeURIComponent(postId));
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            const data = await response.json();
+            if (data.code !== 1) {
+                throw new Error(data.msg || '获取帖子失败');
+            }
+            return data.data;
+        }
+
+        async function fetchSellerProfile(sellerId) {
+            const response = await fetch(BASE_URL + '/user/seller-profile/' + encodeURIComponent(sellerId));
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            const data = await response.json();
+            if (data.code !== 1) {
+                throw new Error(data.msg || '获取卖家信息失败');
+            }
+            return data.data;
+        }
+
+        async function fetchReviews(postId, pageNum, pageSize) {
+            pageNum = pageNum || 1;
+            pageSize = pageSize || 10;
+            const url = BASE_URL + '/review/post/' + encodeURIComponent(postId) + '?pageNum=' + pageNum + '&pageSize=' + pageSize;
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            const data = await response.json();
+            if (data.code !== 1) {
+                throw new Error(data.msg || '获取评价失败');
+            }
+            return data.data;
+        }
+
+        // ======================== 渲染 ========================
+        function renderPost(post, seller, reviews) {
+            const container = document.getElementById('postDetailContainer');
+
+            // 状态映射
+            const statusMap = {
+                'PUBLISHED': { label: '在售', cls: '' },
+                'RESERVED': { label: '已预订', cls: 'reserved' },
+                'SOLD': { label: '已售', cls: 'sold' },
+                'DELISTED': { label: '已下架', cls: 'delisted' },
+                'BANNED': { label: '违规封禁', cls: 'banned' }
+            };
+            const status = statusMap[post.status] || { label: post.status || '未知', cls: '' };
+
+            // 锅炉详情
+            const boiler = post.boilerDetail || {};
+
+            // 构建参数列表
+            const paramList = [
+                { label: '品牌', value: boiler.brand },
+                { label: '型号', value: boiler.model },
+                { label: '锅炉类型', value: boiler.boilerType === 'STEAM' ? '蒸汽锅炉' : boiler.boilerType === 'HOT_WATER' ? '热水锅炉' : boiler.boilerType },
+                { label: '燃料类型', value: boiler.fuelType },
+                { label: '吨位', value: boiler.tonnage ? boiler.tonnage + ' 吨' : '-' },
+                { label: '工作压力', value: boiler.workingPressure ? boiler.workingPressure + ' MPa' : '-' },
+                { label: '氮氧化物排放', value: boiler.noxEmissions ? boiler.noxEmissions + ' mg/m³' : '-' },
+                { label: '占地面积', value: boiler.footprintArea ? boiler.footprintArea + ' m²' : '-' },
+                { label: '蒸发量', value: boiler.evaporationCapacity ? boiler.evaporationCapacity + ' t/h' : '-' },
+                { label: '额定热功率', value: boiler.ratedThermalPower ? boiler.ratedThermalPower + ' kW' : '-' },
+                { label: '热效率', value: boiler.thermalEfficiency ? boiler.thermalEfficiency + '%' : '-' },
+                { label: '设备成色', value: boiler.equipmentCondition },
+                { label: '使用时长', value: boiler.usageHours ? boiler.usageHours + ' 小时' : '-' },
+                { label: '生产日期', value: boiler.manufactureStartDate && boiler.manufactureEndDate ?
+                        boiler.manufactureStartDate + ' 至 ' + boiler.manufactureEndDate :
+                        boiler.manufactureStartDate || boiler.manufactureEndDate || '-' },
+                { label: '应用场景', value: boiler.applicationScenario },
+                { label: '检测报告', value: boiler.testReport }
+            ];
+
+            // 过滤掉空值
+            const filteredParams = paramList.filter(p => p.value && p.value !== '-');
+
+            // 评价列表
+            let reviewsHtml = '';
+            if (reviews && reviews.records && reviews.records.length > 0) {
+                reviews.records.forEach(function(r) {
+                    const stars = '★'.repeat(Math.min(5, Math.round(r.rating || 0)));
+                    reviewsHtml += `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-title">${escapeHtml(r.reviewerName || '用户')}</div>
+                                <div class="review-rating">${stars}</div>
+                            </div>
+                            <div class="review-content">${escapeHtml(r.content || '')}</div>
+                            <div class="review-meta">${formatDate(r.reviewTime)}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                reviewsHtml = '<div class="review-empty">暂无评价</div>';
+            }
+
+            // 分页控制
+            let paginationHtml = '';
+            if (reviews && reviews.totalPages > 1) {
+                paginationHtml = `
+                    <div class="load-more-wrap">
+                        <button class="view-all-link" onclick="loadMoreReviews()">加载更多评价</button>
+                    </div>
+                `;
+            }
+
+            // 操作按钮
+            const token = getToken();
+            const isLoggedIn = !!token;
+            const isPublished = post.status === 'PUBLISHED' || post.status === 'RESERVED';
+
+            let actionHtml = '';
+            if (isLoggedIn && isPublished) {
+                actionHtml = `
+                    <button class="action-btn primary" onclick="startChat('${post.sellerId}', '${post.postId}')">💬 私信沟通</button>
+                    <button class="action-btn success" onclick="createTransaction('${post.postId}')">📋 预约交易</button>
+                    <button class="action-btn secondary" onclick="makePhoneCall('${seller.phone || ''}')">📞 拨打电话</button>
+                `;
+            } else if (isLoggedIn && post.status === 'SOLD') {
+                actionHtml = `<button class="action-btn secondary" disabled>已售出，不可预约</button>`;
+            } else if (isLoggedIn && post.status === 'BANNED') {
+                actionHtml = `<button class="action-btn secondary" disabled>违规封禁，不可操作</button>`;
+            } else {
+                actionHtml = `<a href="login.html" class="action-btn login-btn">🔑 登录后联系卖家</a>`;
+            }
+
+            // 卖家资质状态标签
+            let sellerBadge = '';
+            const qStatus = seller.qualificationStatus || 'UNVERIFIED';
+            if (qStatus === 'APPROVED') {
+                sellerBadge = '<span class="seller-badge">已认证</span>';
+            } else if (qStatus === 'PENDING') {
+                sellerBadge = '<span class="seller-badge pending">审核中</span>';
+            } else if (qStatus === 'REJECTED') {
+                sellerBadge = '<span class="seller-badge rejected">认证失败</span>';
+            }
+
+            // 组装HTML
+            const html = `
+                <!-- 帖子主卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">锅炉信息</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="post-header">
+                            <div class="post-title">${escapeHtml(post.title || '锅炉转让')}</div>
+                            <span class="post-status ${status.cls}">${status.label}</span>
+                        </div>
+                        <div class="post-price">${formatPrice(post.price)}</div>
+                        <div class="post-meta">
+                            <span>📍 ${escapeHtml(post.city || '未知')}</span>
+                            <span>📅 发布时间：${formatDate(post.publishTime)}</span>
+                            <span>👁️ 浏览次数：${post.viewCount || 0}</span>
+                        </div>
+                        ${post.description ? `<div class="post-description">${escapeHtml(post.description)}</div>` : ''}
+
+                        <h3 style="font-size:18px;font-weight:600;color:#333;margin:20px 0 12px;">锅炉参数</h3>
+                        <div class="params-grid">
+                            ${filteredParams.map(function(p) {
+                                return `
+                                    <div class="param-item">
+                                        <div class="param-label">${p.label}</div>
+                                        <div class="param-value">${escapeHtml(p.value)}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <h3 style="font-size:18px;font-weight:600;color:#333;margin:20px 0 12px;">卖家信息</h3>
+                        <div class="seller-info-card">
+                            <div class="seller-name">
+                                ${escapeHtml(seller.shopName || '未命名店铺')}
+                                ${sellerBadge}
+                            </div>
+                            <div class="seller-info-row">
+                                <span>📍 ${escapeHtml(seller.shopAddress || '地址未填写')}</span>
+                                <span>⭐ 信用分：${seller.creditScore !== undefined && seller.creditScore !== null ? seller.creditScore : '--'}</span>
+                                <span>📞 ${escapeHtml(seller.phone || '未公开')}</span>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            ${actionHtml}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 评价卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">交易评价</h2>
+                    </div>
+                    <div class="card-content">
+                        ${reviewsHtml}
+                        ${paginationHtml}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+
+            // 保存分页信息
+            window._reviewsData = reviews;
+            window._currentPage = reviews ? reviews.pageNum || 1 : 1;
+        }
+
+        // ======================== 加载更多评价 ========================
+        let currentPostId = null;
+        let currentPage = 1;
+        const PAGE_SIZE = 10;
+
+        window.loadMoreReviews = async function() {
+            if (!currentPostId) return;
+            const nextPage = currentPage + 1;
+            try {
+                const data = await fetchReviews(currentPostId, nextPage, PAGE_SIZE);
+                if (data && data.records && data.records.length > 0) {
+                    // 追加评价到列表
+                    const container = document.querySelector('.card:last-child .card-content');
+                    const existingItems = container.querySelectorAll('.review-item');
+                    const emptyState = container.querySelector('.review-empty');
+
+                    if (emptyState) {
+                        emptyState.remove();
+                    }
+
+                    data.records.forEach(function(r) {
+                        const stars = '★'.repeat(Math.min(5, Math.round(r.rating || 0)));
+                        const item = document.createElement('div');
+                        item.className = 'review-item';
+                        item.innerHTML = `
+                            <div class="review-header">
+                                <div class="review-title">${escapeHtml(r.reviewerName || '用户')}</div>
+                                <div class="review-rating">${stars}</div>
+                            </div>
+                            <div class="review-content">${escapeHtml(r.content || '')}</div>
+                            <div class="review-meta">${formatDate(r.reviewTime)}</div>
+                        `;
+                        // 插入到"加载更多"按钮之前
+                        const loadMoreWrap = container.querySelector('.load-more-wrap');
+                        if (loadMoreWrap) {
+                            container.insertBefore(item, loadMoreWrap);
+                        } else {
+                            container.appendChild(item);
+                        }
+                    });
+
+                    currentPage = nextPage;
+                    window._currentPage = nextPage;
+
+                    // 更新分页按钮
+                    if (data.totalPages <= nextPage) {
+                        const loadMoreWrap = container.querySelector('.load-more-wrap');
+                        if (loadMoreWrap) {
+                            loadMoreWrap.innerHTML = '<span style="color:#999;font-size:14px;">已加载全部评价</span>';
+                        }
+                    }
+                } else {
+                    alert('没有更多评价了');
+                }
+            } catch (e) {
+                alert('加载评价失败：' + e.message);
+            }
+        };
+
+        // ======================== 主加载 ========================
+        async function loadAllData(postId) {
+            const container = document.getElementById('postDetailContainer');
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>加载中...</p>
+                </div>
+            `;
+
+            try {
+                const post = await fetchPostDetail(postId);
+                const [seller, reviews] = await Promise.all([
+                    fetchSellerProfile(post.sellerId),
+                    fetchReviews(postId, 1, PAGE_SIZE)
+                ]);
+
+                currentPostId = postId;
+                currentPage = 1;
+
+                renderPost(post, seller, reviews);
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="error-state">
+                        <p>⚠️ 加载失败：${escapeHtml(error.message)}</p>
+                        <button class="retry-btn" onclick="location.reload()">重新加载</button>
+                    </div>
+                `;
+            }
+        }
+
+        // ======================== 交互操作 ========================
+        window.startChat = function(sellerId, postId) {
+            const token = getToken();
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+            const buyerId = localStorage.getItem('userId');
+            if (!buyerId) {
+                alert('请先登录');
+                return;
+            }
+
+            fetch(BASE_URL + '/api/chat/session/create', {
+                method: 'POST',
+                headers: Object.assign({
+                    'Content-Type': 'application/json'
+                }, getUserHeaders()),
+                body: JSON.stringify({
+                    buyerId: buyerId,
+                    sellerId: sellerId,
+                    postId: postId
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.code === 1) {
+                    const sessionId = data.data.sessionId;
+                    window.location.href = 'chat.html?sessionId=' + sessionId;
+                } else {
+                    alert('创建聊天会话失败：' + data.msg);
+                }
+            })
+            .catch(function(err) {
+                alert('网络错误，请重试');
+                console.error(err);
+            });
+        };
+
+        window.createTransaction = function(postId) {
+            const token = getToken();
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+            const buyerId = localStorage.getItem('userId');
+            if (!buyerId) {
+                alert('请先登录');
+                return;
+            }
+
+            fetch(BASE_URL + '/transaction', {
+                method: 'POST',
+                headers: Object.assign({
+                    'Content-Type': 'application/json'
+                }, getUserHeaders()),
+                body: JSON.stringify({
+                    postId: postId,
+                    buyerId: buyerId
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.code === 1) {
+                    alert('预约成功！交易ID：' + data.data.transactionId);
+                } else {
+                    alert('预约失败：' + data.msg);
+                }
+            })
+            .catch(function(err) {
+                alert('网络错误，请重试');
+                console.error(err);
+            });
+        };
+
+        window.makePhoneCall = function(phone) {
+            if (!phone) {
+                alert('卖家未公开联系电话');
+                return;
+            }
+            if (confirm('是否拨打 ' + phone + ' ？')) {
+                window.location.href = 'tel:' + phone;
+            }
+        };
+
+        // ======================== 页面初始化 ========================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+
+            const postId = getUrlParam('postId');
+            if (!postId) {
+                document.getElementById('postDetailContainer').innerHTML = `
+                    <div class="error-state">
+                        <p>⚠️ 缺少帖子ID参数</p>
+                        <button class="retry-btn" onclick="window.location.href='boiler-list.html'">返回列表</button>
+                    </div>
+                `;
+                return;
+            }
+
+            loadAllData(postId);
+        });
+    </script>
+</body>
+</html>

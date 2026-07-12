@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑信息/资质申请 - Boiler Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3eaf2 100%);
+            min-height: 100vh;
+            color: #333333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 50%, #2d6ca8 100%);
+            color: white;
+            padding: 36px 44px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(74, 144, 226, 0.2);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        
+        .content {
+            padding: 36px 44px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            padding: 24px;
+            background-color: rgba(248, 249, 250, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #333333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4a90e2;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555555;
+            margin-bottom: 10px;
+        }
+
+        .form-group label::after {
+            content: '*';
+            color: #e53935;
+            margin-left: 4px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.98);
+        }
+
+        .file-upload-area {
+            border: 2px dashed rgba(74, 144, 226, 0.3);
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.02) 0%, rgba(53, 122, 189, 0.02) 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            border-color: #4a90e2;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.08) 0%, rgba(53, 122, 189, 0.08) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.1);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #4a90e2;
+            background: linear-gradient(135deg, rgba(227, 242, 253, 0.6) 0%, rgba(187, 222, 251, 0.6) 100%);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 52px;
+            color: #4a90e2;
+            margin-bottom: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .file-upload-area:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #999999;
+            font-size: 12px;
+        }
+
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-preview {
+            margin-top: 18px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(240, 244, 248, 0.8) 0%, rgba(227, 242, 253, 0.8) 100%);
+            border-radius: 10px;
+            border: 1px solid rgba(74, 144, 226, 0.1);
+            display: none;
+        }
+
+        .file-preview.show {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            color: #4a90e2;
+        }
+
+        .file-name {
+            font-size: 14px;
+            color: #333333;
+            word-break: break-all;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: #999999;
+            margin-left: 8px;
+        }
+
+        .remove-file-btn {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.2);
+        }
+
+        .remove-file-btn:hover {
+            background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.2);
+        }
+
+        .upload-btn:hover {
+            background: linear-gradient(135deg, #357abd 0%, #2d6ca8 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .upload-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 28px;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #357abd 0%, #4a90e2 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #4caf50;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 16px;
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #357abd;
+            text-decoration: underline;
+        }
+
+        /* 卖家认证状态样式 */
+        .certification-status {
+            background: linear-gradient(135deg, rgba(248, 249, 250, 0.8) 0%, rgba(233, 236, 239, 0.8) 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .certification-status.approved {
+            background: linear-gradient(135deg, rgba(212, 237, 218, 0.9) 0%, rgba(195, 230, 203, 0.9) 100%);
+            border-color: #28a745;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        }
+
+        .certification-status.rejected {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.9) 0%, rgba(245, 198, 203, 0.9) 100%);
+            border-color: #dc3545;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+        }
+
+        .certification-status.pending {
+            background: linear-gradient(135deg, rgba(255, 243, 205, 0.9) 0%, rgba(255, 234, 167, 0.9) 100%);
+            border-color: #ffc107;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
+        }
+
+        .certification-status.unverified {
+            background: linear-gradient(135deg, rgba(227, 242, 253, 0.9) 0%, rgba(187, 222, 251, 0.9) 100%);
+            border-color: #2196f3;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);
+        }
+
+        .certification-status .certification-header {
+            padding: 20px 24px;
+        }
+
+        .certification-status .certification-header h3 {
+            margin: 0 0 10px 0;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100%;
+            }
+
+            .content {
+                padding: 24px 20px;
+            }
+
+            .header {
+                padding: 24px 20px;
+            }
+
+            .status-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* 保存基本信息按钮样式 */
+        #saveBasicInfoBtn {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            width: 220px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #saveBasicInfoBtn:hover {
+            background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        /* 基本信息成功提示样式 */
+        .basic-info-success {
+            color: #2e7d32;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+        }
+
+        .basic-info-success.show {
+            display: block;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #saveBasicInfoBtn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* 增强的反馈消息样式 */
+        .feedback-container {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feedback-message {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-message.success {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+
+        .feedback-message.error {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+
+        .feedback-message.info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1565c0;
+            border: 1px solid #2196f3;
+        }
+
+        .feedback-icon {
+            font-size: 20px;
+        }
+
+        .feedback-text {
+            flex: 1;
+        }
+
+        .feedback-close {
+            background: none;
+            border: none;
+            color: inherit;
+            opacity: 0.7;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 8px;
+            transition: opacity 0.2s;
+        }
+
+        .feedback-close:hover {
+            opacity: 1;
+        }
+
+        .feedback-message.show {
+            animation: slideInDown 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>卖家资质申请</h1>
+            <p id="userWelcomeText">请填写基本信息并上传资质文件以完成认证</p>
+            <div style="margin-top: 10px; font-size: 14px; opacity: 0.9;">
+                当前用户：<span id="currentUserName" style="font-weight: 600; color: #fff;"></span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 基本信息模块 -->
+            <div class="form-section">
+                <h2 class="section-title">基本信息</h2>
+                <div class="form-group">
+                    <label for="shopName">店铺名称</label>
+                    <input type="text" id="shopName" placeholder="请输入店铺名称">
+                </div>
+                <div class="form-group">
+                    <label for="businessLicense">营业执照编号</label>
+                    <input type="text" id="businessLicense" placeholder="请输入营业执照编号">
+                </div>
+                <div class="form-group">
+                    <label for="legalPersonId">法人身份证号</label>
+                    <input type="text" id="legalPersonId" placeholder="请输入法人身份证号">
+                </div>
+                <div class="form-group">
+                    <label for="shopAddress">店铺地址</label>
+                    <input type="text" id="shopAddress" placeholder="请输入店铺地址">
+                </div>
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input type="text" id="phone" placeholder="请输入联系电话">
+                </div>
+                <div class="form-group">
+                    <label for="email">电子邮箱</label>
+                    <input type="email" id="email" placeholder="请输入电子邮箱">
+                </div>
+            </div>
+
+            <!-- 新增：基本信息提交按钮 -->
+            <div style="text-align: center; margin: 20px 0;">
+                <button type="button" class="submit-btn" id="saveBasicInfoBtn" onclick="saveBasicInfo()" style="width: 200px; background-color: #28a745;">
+                    保存基本信息
+                </button>
+                <div id="basicInfoSuccessMessage" class="basic-info-success">
+                    基本信息保存成功！
+                </div>
+            </div>
+
+            <!-- 营业执照上传模块 -->
+            <div class="form-section">
+                <h2 class="section-title">营业执照</h2>
+                <div class="file-upload-area" id="businessLicenseArea">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">点击或拖拽文件到此处上传营业执照</div>
+                    <div class="upload-hint">支持 PNG、JPG、JPEG、PDF 格式，最大 10MB</div>
+                    <input type="file" class="file-input" id="businessLicenseInput" accept=".png,.jpg,.jpeg,.pdf">
+                </div>
+                <div class="file-preview" id="businessLicensePreview">
+                    <div class="file-info">
+                        <div class="file-icon">📄</div>
+                        <div>
+                            <div class="file-name" id="businessLicenseFileName"></div>
+                            <div class="file-size" id="businessLicenseFileSize"></div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="upload-btn" onclick="reuploadFile('businessLicense')">重新上传</button>
+                        <button class="remove-file-btn" onclick="removeFile('businessLicense')">删除</button>
+                    </div>
+                </div>
+                <div class="error-message" id="businessLicenseError"></div>
+            </div>
+
+            <!-- 法人身份证上传模块 -->
+            <div class="form-section">
+                <h2 class="section-title">法人身份证</h2>
+                <div class="file-upload-area" id="legalPersonIdArea">
+                    <div class="upload-icon">🪪</div>
+                    <div class="upload-text">点击或拖拽文件到此处上传法人身份证</div>
+                    <div class="upload-hint">支持 PNG、JPG、JPEG、PDF 格式，最大 10MB</div>
+                    <input type="file" class="file-input" id="legalPersonIdInput" accept=".png,.jpg,.jpeg,.pdf">
+                </div>
+                <div class="file-preview" id="legalPersonIdPreview">
+                    <div class="file-info">
+                        <div class="file-icon">🪪</div>
+                        <div>
+                            <div class="file-name" id="legalPersonIdFileName"></div>
+                            <div class="file-size" id="legalPersonIdFileSize"></div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="upload-btn" onclick="reuploadFile('legalPersonId')">重新上传</button>
+                        <button class="remove-file-btn" onclick="removeFile('legalPersonId')">删除</button>
+                    </div>
+                </div>
+                <div class="error-message" id="legalPersonIdError"></div>
+            </div>
+
+            <!-- 卖家认证状态显示区域 -->
+            <div class="certification-status" id="certificationStatus" style="display: none; margin: 20px 0;">
+                <div class="certification-header">
+                    <h3 style="font-size: 16px; font-weight: 600; color: #333; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <span id="statusIcon" style="font-size: 20px;"></span>
+                        <span id="statusText" style="color: #333;"></span>
+                    </h3>
+                    <div id="statusDetails" style="font-size: 14px; color: #666; line-height: 1.6;">
+                        <!-- 状态详情将动态插入 -->
+                    </div>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn" onclick="submitQualification()">提交资质申请</button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在上传资质文件，请稍候...</p>
+            </div>
+            <div class="error-message" id="submitError"></div>
+            <div class="success-message" id="submitSuccess"></div>
+
+            <!-- 增强的反馈消息区域 -->
+            <div class="feedback-container" style="margin-top: 20px; display: none;">
+                <div class="feedback-message" id="feedbackMessage"></div>
+            </div>
+
+            <a href="home.html" class="back-link">← 返回首页</a>
+        </div>
+    </div>
+
+    <script>
+        // 配置
+        const BASE_URL = 'http://localhost:8080';  // 本地调试使用localhost:8080
+        const ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.pdf'];
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+        // 文件存储
+        let businessLicenseFile = null;
+        let legalPersonIdFile = null;
+
+        // 获取JWT Token
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const token = getToken();
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // 初始化文件上传事件
+        function initializeFileUploadEvents() {
+            console.log('初始化文件上传事件');
+
+            // 营业执照
+            const businessLicenseArea = document.getElementById('businessLicenseArea');
+            const businessLicenseInput = document.getElementById('businessLicenseInput');
+
+            console.log('营业执照区域:', businessLicenseArea);
+            console.log('营业执照输入:', businessLicenseInput);
+
+            setupFileAreaEvents(businessLicenseArea, businessLicenseInput, 'businessLicense');
+
+            // 法人身份证
+            const legalPersonIdArea = document.getElementById('legalPersonIdArea');
+            const legalPersonIdInput = document.getElementById('legalPersonIdInput');
+
+            console.log('法人身份证区域:', legalPersonIdArea);
+            console.log('法人身份证输入:', legalPersonIdInput);
+
+            setupFileAreaEvents(legalPersonIdArea, legalPersonIdInput, 'legalPersonId');
+        }
+
+        // 页面加载时检查登录
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面DOM已加载');
+
+            if (!checkLoginStatus()) {
+                return;
+            }
+
+            // 显示当前用户信息
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('currentUserName').textContent = username;
+                document.getElementById('userWelcomeText').textContent = `${username}，请填写基本信息并上传资质文件以完成认证`;
+            }
+
+            // 首先获取用户类型，设置显示模式
+            loadUserProfile();
+
+            // 然后根据用户类型加载相应数据
+            // 用户类型设置后会在 showBuyerMode 或 showSellerMode 中调用相应的加载函数
+
+            // 延迟初始化文件上传事件，确保DOM元素已加载
+            setTimeout(() => {
+                initializeFileUploadEvents();
+            }, 100);
+        });
+
+        // 检查是否为新卖家（没有上传过文件）
+        function isNewSeller(data) {
+            return !data.businessLicenseFileUrl && !data.legalPersonIdFileUrl;
+        }
+
+        // 加载用户基本信息（获取用户类型）
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(`${BASE_URL}/user/profile/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+                const data = await response.json();
+                console.log('用户基本信息API返回数据:', data);
+                if (data.code === 1 && data.data) {
+                    const userType = data.data.userType;
+                    console.log('当前用户类型:', userType);
+
+                    // 保存用户类型到 localStorage
+                    localStorage.setItem('userType', userType);
+
+                    // 根据用户类型设置页面显示模式
+                    if (userType === 'BUYER') {
+                        showBuyerMode();
+                        // 买家只加载基本信息
+                        loadBuyerInfo();
+                    } else if (userType === 'SELLER') {
+                        showSellerMode();
+                        // 卖家加载完整信息
+                        loadSellerProfile();
+                        loadCertificationStatus();
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户基本信息失败:', error);
+                // 默认显示卖家模式
+                showSellerMode();
+            }
+        }
+
+        // 显示买家模式（只显示基本信息）
+        function showBuyerMode() {
+            // 隐藏卖家专用字段
+            const sellerFields = ['shopName', 'businessLicense', 'legalPersonId', 'shopAddress'];
+            sellerFields.forEach(fieldId => {
+                const element = document.getElementById(fieldId);
+                if (element) {
+                    element.closest('.form-group').style.display = 'none';
+                }
+            });
+
+            // 隐藏文件上传模块
+            const fileSections = document.querySelectorAll('.form-section');
+            if (fileSections.length >= 2) {
+                fileSections[1].style.display = 'none';  // 营业执照上传
+                fileSections[2].style.display = 'none';  // 法人身份证上传
+            }
+
+            // 隐藏认证状态显示区域
+            const certificationStatus = document.getElementById('certificationStatus');
+            if (certificationStatus) {
+                certificationStatus.style.display = 'none';
+            }
+
+            // 隐藏提交资质申请按钮
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.style.display = 'none';
+            }
+
+            // 调整保存基本信息按钮样式
+            const saveBtn = document.getElementById('saveBasicInfoBtn');
+            if (saveBtn) {
+                saveBtn.parentElement.style.textAlign = 'center';
+                saveBtn.style.width = '100%';
+                saveBtn.style.marginBottom = '20px';
+                saveBtn.style.backgroundColor = '#28a745';
+            }
+        }
+
+        // 显示卖家模式（显示完整功能）
+        function showSellerMode() {
+            console.log('切换到卖家模式');
+
+            // 显示所有字段
+            const allFields = ['shopName', 'businessLicense', 'legalPersonId', 'shopAddress', 'phone', 'email'];
+            allFields.forEach(fieldId => {
+                const element = document.getElementById(fieldId);
+                if (element) {
+                    element.closest('.form-group').style.display = 'block';
+                }
+            });
+
+            // 显示文件上传模块
+            const fileSections = document.querySelectorAll('.form-section');
+            if (fileSections.length >= 3) {
+                fileSections[1].style.display = 'block';  // 营业执照上传
+                fileSections[2].style.display = 'block';  // 法人身份证上传
+            }
+
+            // 显示认证状态显示区域
+            const certificationStatus = document.getElementById('certificationStatus');
+            if (certificationStatus) {
+                certificationStatus.style.display = 'block';
+            }
+
+            // 显示提交资质申请按钮
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.style.display = 'block';
+            }
+
+            // 恢复按钮样式
+            const saveBtn = document.getElementById('saveBasicInfoBtn');
+            if (saveBtn) {
+                saveBtn.parentElement.style.textAlign = 'center';
+                saveBtn.style.width = '200px';
+                saveBtn.style.marginBottom = '0';
+                saveBtn.style.backgroundColor = '#4a90e2';
+            }
+
+            // 重新初始化文件上传事件
+            setTimeout(() => {
+                initializeFileUploadEvents();
+            }, 100);
+        }
+
+        // 加载买家基本信息
+        async function loadBuyerInfo() {
+            try {
+                const response = await fetch(`${BASE_URL}/user/profile/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.code === 1 && data.data) {
+                    // 保存原始值
+                    originalValues = {
+                        phone: data.data.phone || '',
+                        email: data.data.email || ''
+                    };
+
+                    // 只填充 phone 和 email 字段
+                    if (data.data.phone) {
+                        document.getElementById('phone').value = data.data.phone;
+                    }
+                    if (data.data.email) {
+                        document.getElementById('email').value = data.data.email;
+                    }
+                }
+            } catch (error) {
+                console.error('加载买家信息失败:', error);
+            }
+        }
+
+        // 加载卖家资料
+        async function loadSellerProfile() {
+            try {
+                const response = await fetch(`${BASE_URL}/user/seller-profile/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                const data = await response.json();
+
+                // 调试信息：显示API返回的完整数据
+                console.log('API返回数据:', data);
+
+                if (data.code === 1 && data.data) {
+                    const qualificationStatus = data.data.qualificationStatus;
+                    console.log('当前用户状态:', qualificationStatus);
+
+                    // 审核状态已在 showCertificationStatus 中显示
+
+                    // 显示已上传的文件
+                    if (data.data.businessLicenseFileUrl || data.data.legalPersonIdFileUrl) {
+                        console.log('显示已上传的文件:', data.data);
+                        showUploadedFiles(data.data);
+                    }
+
+                    // 填充基本信息
+                    if (data.data.shopName) {
+                        document.getElementById('shopName').value = data.data.shopName;
+                    }
+                    if (data.data.businessLicense) {
+                        document.getElementById('businessLicense').value = data.data.businessLicense;
+                    }
+                    if (data.data.legalPersonId) {
+                        document.getElementById('legalPersonId').value = data.data.legalPersonId;
+                    }
+                    if (data.data.shopAddress) {
+                        document.getElementById('shopAddress').value = data.data.shopAddress;
+                    }
+                    // 保存原始值
+                    originalValues = {
+                        shopName: data.data.shopName || '',
+                        businessLicense: data.data.businessLicense || '',
+                        legalPersonId: data.data.legalPersonId || '',
+                        shopAddress: data.data.shopAddress || '',
+                        phone: data.data.phone || '',
+                        email: data.data.email || ''
+                    };
+
+                    if (data.data.phone) {
+                        document.getElementById('phone').value = data.data.phone;
+                    }
+                    if (data.data.email) {
+                        document.getElementById('email').value = data.data.email;
+                    }
+
+                    // 根据审核状态设置提交按钮
+                    updateSubmitButton(qualificationStatus);
+                }
+            } catch (error) {
+                console.error('加载卖家资料失败:', error);
+            }
+        }
+
+        // 获取卖家资料用于验证
+        async function getSellerProfileForValidation() {
+            try {
+                const response = await fetch(`${BASE_URL}/user/seller-profile/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+                const data = await response.json();
+                return data.code === 1 ? data.data : {};
+            } catch (error) {
+                console.error('获取卖家资料失败:', error);
+                return {};
+            }
+        }
+
+        // 加载和显示认证状态
+        async function loadCertificationStatus() {
+            try {
+                const response = await fetch(`${BASE_URL}/user/seller-profile/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                const data = await response.json();
+                console.log('认证状态API返回数据:', data);
+                if (data.code === 1 && data.data) {
+                    console.log('准备显示认证状态，审核备注:', data.data.qualificationAuditRemark);
+                    showCertificationStatus(data.data);
+                }
+            } catch (error) {
+                console.error('加载认证状态失败:', error);
+            }
+        }
+
+        // 显示认证状态
+        function showCertificationStatus(data) {
+            const statusEl = document.getElementById('certificationStatus');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            const statusDetails = document.getElementById('statusDetails');
+
+            if (!data) {
+                statusEl.style.display = 'none';
+                return;
+            }
+
+            // 状态映射
+            const statusMap = {
+                'UNVERIFIED': {
+                    text: '未认证',
+                    icon: '🔵',
+                    color: '#2196f3',
+                    description: '您还没有进行卖家认证，请填写信息并上传资质文件',
+                    action: '开始认证'
+                },
+                'PENDING': {
+                    text: '审核中',
+                    icon: '⏳',
+                    color: '#ffc107',
+                    description: '您的资质正在审核中，请耐心等待',
+                    action: '继续等待'
+                },
+                'APPROVED': {
+                    text: '已认证',
+                    icon: '✅',
+                    color: '#28a745',
+                    description: '恭喜！您已通过卖家认证，可以正常开展业务',
+                    action: '已认证'
+                },
+                'REJECTED': {
+                    text: '认证失败',
+                    icon: '❌',
+                    color: '#dc3545',
+                    description: data.qualificationAuditRemark || '您的认证申请未通过，请检查信息后重新提交',
+                    action: '重新提交'
+                }
+            };
+
+            // 确定状态，如果没有qualificatioStatus则使用UNVERIFIED
+            const currentStatus = data.qualificationStatus || 'UNVERIFIED';
+            const status = statusMap[currentStatus];
+
+            // 更新图标和文本
+            statusIcon.textContent = status.icon;
+            statusText.textContent = status.text;
+
+            // 设置状态样式
+            statusEl.className = `certification-status ${currentStatus.toLowerCase()}`;
+
+            // 构建详情内容
+            let detailsHtml = `
+                <p style="margin: 0 0 8px 0; color: #666;">${status.description}</p>
+            `;
+
+            // 显示店铺名称
+            if (data.shopName) {
+                detailsHtml += `<p style="margin: 8px 0 4px 0; color: #333; font-weight: 500; font-size: 14px;"><strong>店铺名称：</strong>${data.shopName}</p>`;
+            }
+
+            // 显示审核备注（如果是REJECTED或APPROVED状态且有备注）
+            if (data.qualificationStatus !== 'PENDING' && data.qualificationAuditRemark) {
+                // 根据状态使用不同的颜色主题
+                let remarkStyle = '';
+                if (data.qualificationStatus === 'APPROVED') {
+                    remarkStyle = `
+                        background-color: rgba(40, 167, 69, 0.1);
+                        border-left: 3px solid #28a745;
+                        color: #155724;
+                    `;
+                } else if (data.qualificationStatus === 'REJECTED') {
+                    remarkStyle = `
+                        background-color: rgba(220, 53, 69, 0.1);
+                        border-left: 3px solid #dc3545;
+                        color: #721c24;
+                    `;
+                }
+
+                detailsHtml += `<div style="margin-top: 12px; padding: 12px; border-radius: 6px; ${remarkStyle}">
+                    <p style="margin: 0; font-size: 13px; font-weight: 500;">
+                        <strong>审核备注：</strong>${data.qualificationAuditRemark}
+                    </p>
+                </div>`;
+            }
+
+            // 显示认证时间（如果是APPROVED状态）
+            if (data.qualificationStatus === 'APPROVED' && data.auditTime) {
+                detailsHtml += `<p style="margin: 8px 0 4px 0; color: #555; font-size: 13px;"><strong>认证时间：</strong>${formatAuditTime(data.auditTime)}</p>`;
+            }
+
+            statusDetails.innerHTML = detailsHtml;
+
+            // 显示状态区域
+            statusEl.style.display = 'block';
+        }
+
+        
+        // 更新提交按钮
+        function updateSubmitButton(status) {
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (status === 'APPROVED') {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '重新提交申请';
+            } else if (status === 'REJECTED') {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '重新提交申请';
+            } else if (status === 'PENDING') {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '重新提交申请';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交资质申请';
+            }
+        }
+
+        // 显示已上传的文件
+        function showUploadedFiles(data) {
+            if (data.businessLicenseFileUrl) {
+                const fileName = '营业执照文件';
+                const fileSize = '已上传';
+                showFilePreview('businessLicense', fileName, fileSize, true);
+                document.getElementById('businessLicenseInput').disabled = true;
+
+                // 设置文件类型标识，用于重新上传
+                document.getElementById('businessLicenseArea').setAttribute('data-has-file', 'true');
+            }
+
+            if (data.legalPersonIdFileUrl) {
+                const fileName = '法人身份证文件';
+                const fileSize = '已上传';
+                showFilePreview('legalPersonId', fileName, fileSize, true);
+                document.getElementById('legalPersonIdInput').disabled = true;
+
+                // 设置文件类型标识，用于重新上传
+                document.getElementById('legalPersonIdArea').setAttribute('data-has-file', 'true');
+            }
+        }
+
+        // 设置文件上传事件
+        function setupFileUploadEvents() {
+            // 营业执照
+            const businessLicenseArea = document.getElementById('businessLicenseArea');
+            const businessLicenseInput = document.getElementById('businessLicenseInput');
+
+            setupFileAreaEvents(businessLicenseArea, businessLicenseInput, 'businessLicense');
+
+            // 法人身份证
+            const legalPersonIdArea = document.getElementById('legalPersonIdArea');
+            const legalPersonIdInput = document.getElementById('legalPersonIdInput');
+
+            setupFileAreaEvents(legalPersonIdArea, legalPersonIdInput, 'legalPersonId');
+        }
+
+        // 设置文件区域事件
+        function setupFileAreaEvents(area, input, fileType) {
+            console.log('setupFileAreaEvents被调用:', { fileType, area: area.id, input: input.id });
+
+            // 拖拽事件
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+
+            area.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                console.log('拖拽文件:', { fileType, files: files.length });
+                if (files.length > 0) {
+                    handleFileSelect(files[0], fileType);
+                }
+            });
+
+            // 点击上传
+            input.addEventListener('change', (e) => {
+                const files = e.target.files;
+                console.log('选择文件:', { fileType, files: files.length, filesList: Array.from(files).map(f => f.name) });
+                if (files.length > 0) {
+                    handleFileSelect(files[0], fileType);
+                }
+            });
+        }
+
+        // 处理文件选择
+        function handleFileSelect(file, fileType) {
+            console.log('handleFileSelect被调用:', { fileType, file: file.name, fileSize: file.size });
+
+            const extension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+            // 验证文件扩展名
+            if (!ALLOWED_EXTENSIONS.includes(extension)) {
+                showError(fileType, `文件格式不支持，请上传 ${ALLOWED_EXTENSIONS.join(', ')} 格式的文件`);
+                return;
+            }
+
+            // 验证文件大小
+            if (file.size > MAX_FILE_SIZE) {
+                showError(fileType, '文件大小超过 10MB，请重新选择');
+                return;
+            }
+
+            // 清除错误
+            clearError(fileType);
+
+            // 存储文件
+            if (fileType === 'businessLicense') {
+                businessLicenseFile = file;
+                console.log('营业执照文件已存储:', businessLicenseFile);
+                console.log('营业执照文件详情:', {
+                    name: businessLicenseFile.name,
+                    size: businessLicenseFile.size,
+                    type: businessLicenseFile.type
+                });
+            } else {
+                legalPersonIdFile = file;
+                console.log('法人身份证文件已存储:', legalPersonIdFile);
+                console.log('法人身份证文件详情:', {
+                    name: legalPersonIdFile.name,
+                    size: legalPersonIdFile.size,
+                    type: legalPersonIdFile.type
+                });
+            }
+
+            // 显示预览
+            showFilePreview(fileType, file.name, formatFileSize(file.size));
+        }
+
+        // 显示文件预览
+        function showFilePreview(fileType, fileName, fileSize, isUploaded = false) {
+            const preview = document.getElementById(`${fileType}Preview`);
+            const fileNameEl = document.getElementById(`${fileType}FileName`);
+            const fileSizeEl = document.getElementById(`${fileType}FileSize`);
+            const area = document.getElementById(`${fileType}Area`);
+
+            fileNameEl.textContent = fileName;
+            fileSizeEl.textContent = fileSize;
+
+            if (isUploaded) {
+                preview.querySelector('.remove-file-btn').style.display = 'block';
+            } else {
+                preview.querySelector('.remove-file-btn').style.display = 'block';
+            }
+
+            preview.classList.add('show');
+            area.style.display = 'none';
+
+            console.log(`文件预览已显示:`, { fileType, fileName, fileSize, isUploaded });
+        }
+
+        // 获取字段标签
+        function getFieldLabel(field) {
+            const labels = {
+                shopName: '店铺名称',
+                businessLicense: '营业执照编号',
+                legalPersonId: '法人身份证号',
+                shopAddress: '店铺地址',
+                phone: '联系电话',
+                email: '电子邮箱'
+            };
+            return labels[field] || field;
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // 检查哪些字段发生了变化
+        function getChangedFields() {
+            // 获取当前表单值
+            const currentValues = {
+                shopName: document.getElementById('shopName').value.trim(),
+                businessLicense: document.getElementById('businessLicense').value.trim(),
+                legalPersonId: document.getElementById('legalPersonId').value.trim(),
+                shopAddress: document.getElementById('shopAddress').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim()
+            };
+
+            // 只卖家的相关变量需要获取历史数据
+            const changedFields = {};
+
+            // 检查每个字段是否有变化
+            for (const [key, value] of Object.entries(currentValues)) {
+                if (value !== originalValues[key]) {
+                    changedFields[key] = value;
+                }
+            }
+
+            return changedFields;
+        }
+
+        // 保存原始值的变量
+        let originalValues = {};
+
+        // 删除文件
+        function removeFile(fileType) {
+            if (fileType === 'businessLicense') {
+                businessLicenseFile = null;
+                document.getElementById('businessLicenseInput').value = '';
+                document.getElementById('businessLicenseInput').disabled = false;
+            } else {
+                legalPersonIdFile = null;
+                document.getElementById('legalPersonIdInput').value = '';
+                document.getElementById('legalPersonIdInput').disabled = false;
+            }
+
+            const preview = document.getElementById(`${fileType}Preview`);
+            const area = document.getElementById(`${fileType}Area`);
+
+            preview.classList.remove('show');
+            area.style.display = 'block';
+        }
+
+        // 重新上传文件
+        function reuploadFile(fileType) {
+            console.log('reuploadFile被调用:', { fileType });
+
+            // 隐藏预览，显示上传区域
+            const preview = document.getElementById(`${fileType}Preview`);
+            const area = document.getElementById(`${fileType}Area`);
+
+            preview.classList.remove('show');
+            area.style.display = 'block';
+
+            // 重置文件输入
+            const fileInput = document.getElementById(`${fileType}Input`);
+            fileInput.value = '';
+            fileInput.disabled = false;
+
+            // 清空对应的文件变量
+            if (fileType === 'businessLicense') {
+                businessLicenseFile = null;
+                console.log('营业执照文件变量已清空');
+            } else {
+                legalPersonIdFile = null;
+                console.log('法人身份证文件变量已清空');
+            }
+        }
+
+        // 格式化审核时间
+        function formatAuditTime(auditTime) {
+            if (!auditTime) return '';
+
+            const date = new Date(auditTime);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+            if (diffHours < 1) {
+                return '刚刚';
+            } else if (diffHours < 24) {
+                return `${diffHours}小时前`;
+            } else {
+                const diffDays = Math.floor(diffHours / 24);
+                if (diffDays < 7) {
+                    return `${diffDays}天前`;
+                } else {
+                    return date.toLocaleDateString('zh-CN');
+                }
+            }
+        }
+
+        // 显示错误
+        function showError(fileType, message) {
+            const errorEl = document.getElementById(`${fileType}Error`);
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        // 清除错误
+        function clearError(fileType) {
+            const errorEl = document.getElementById(`${fileType}Error`);
+            errorEl.classList.remove('show');
+        }
+
+        // 显示增强的反馈消息
+        function showFeedback(message, type = 'info', duration = 5000) {
+            const feedbackContainer = document.getElementById('feedbackContainer');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            if (!feedbackContainer || !feedbackMessage) return;
+
+            // 清除之前的反馈
+            feedbackContainer.style.display = 'none';
+            feedbackMessage.className = 'feedback-message';
+
+            // 设置消息内容和样式
+            feedbackMessage.innerHTML = `
+                <span class="feedback-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                <span class="feedback-text">${message}</span>
+                <button class="feedback-close" onclick="hideFeedback()">×</button>
+            `;
+
+            feedbackMessage.classList.add(type, 'show');
+            feedbackContainer.style.display = 'block';
+
+            // 自动隐藏
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideFeedback();
+                }, duration);
+            }
+        }
+
+        // 隐藏反馈消息
+        function hideFeedback() {
+            const feedbackContainer = document.getElementById('feedbackContainer');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            if (feedbackContainer && feedbackMessage) {
+                feedbackContainer.style.display = 'none';
+                feedbackMessage.classList.remove('show');
+            }
+        }
+
+        // 保存基本信息
+        async function saveBasicInfo() {
+            // 清除之前的错误和成功消息
+            document.getElementById('submitError').classList.remove('show');
+            document.getElementById('submitSuccess').classList.remove('show');
+            document.getElementById('basicInfoSuccessMessage').classList.remove('show');
+
+            // 获取当前表单值
+            const shopName = document.getElementById('shopName').value.trim();
+            const businessLicense = document.getElementById('businessLicense').value.trim();
+            const legalPersonId = document.getElementById('legalPersonId').value.trim();
+            const shopAddress = document.getElementById('shopAddress').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            // 验证基本信息 - 根据用户类型验证不同字段
+            let requiredFields = [];
+
+            // 检查用户类型
+            const userType = localStorage.getItem('userType') || 'SELLER'; // 默认为卖家
+
+            if (userType === 'BUYER') {
+                // 买家：phone必填，email选填
+                requiredFields = ['phone'];
+            } else {
+                // 卖家：email选填，其余必填
+                requiredFields = ['shopName', 'businessLicense', 'legalPersonId', 'shopAddress', 'phone'];
+            }
+
+            // 检查必填字段
+            for (const field of requiredFields) {
+                const value = eval(field); // 动态获取变量值
+                if (!value) {
+                    document.getElementById('submitError').textContent = `请填写${getFieldLabel(field)}`;
+                    document.getElementById('submitError').classList.add('show');
+                    return;
+                }
+            }
+
+            // 禁用按钮，防止重复提交
+            const saveBtn = document.getElementById('saveBasicInfoBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = '保存中...';
+
+            try {
+                // 检查哪些字段发生了变化
+                const changedFields = getChangedFields();
+                console.log('发生变化的字段:', changedFields);
+
+                // 定义 response 和 data 变量
+                let response, data;
+
+                // 根据用户类型决定调用哪个接口
+                const userType = localStorage.getItem('userType') || 'SELLER';
+
+                if (userType === 'BUYER') {
+                    // 买家模式：只更新 phone 和 email 到 /user/profile 接口
+                    response = await fetch(`${BASE_URL}/user/profile`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${getToken()}`
+                        },
+                        body: JSON.stringify({
+                            phone: phone,
+                            email: email
+                        })
+                    });
+                    data = await response.json();
+                } else {
+                    // 卖家模式：保持原有逻辑
+                    if (Object.keys(changedFields).length > 0 &&
+                        Object.keys(changedFields).every(field => ['phone', 'email'].includes(field))) {
+
+                        // 只更新 profile 接口，不影响卖家认证状态
+                        response = await fetch(`${BASE_URL}/user/profile`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${getToken()}`
+                            },
+                            body: JSON.stringify({
+                                phone: phone,
+                                email: email
+                            })
+                        });
+                        data = await response.json();
+                    } else {
+                        // 更新 seller-profile 接口
+                        response = await fetch(`${BASE_URL}/user/seller-profile`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${getToken()}`
+                            },
+                            body: JSON.stringify({
+                                shopName: shopName,
+                                businessLicense: businessLicense,
+                                legalPersonId: legalPersonId,
+                                shopAddress: shopAddress,
+                                phone: phone,
+                                email: email
+                            })
+                        });
+                        data = await response.json();
+                    }
+                }
+
+                if (data.code === 1) {
+                    // 显示基本信息模块内的成功消息
+                    document.getElementById('basicInfoSuccessMessage').classList.add('show');
+
+                    // 2秒后隐藏成功消息并重新加载数据
+                    setTimeout(() => {
+                        // 根据用户类型重新加载对应的数据
+                        const userType = localStorage.getItem('userType') || 'SELLER';
+                        if (userType === 'BUYER') {
+                            loadBuyerInfo();
+                        } else {
+                            loadSellerProfile();
+                            loadCertificationStatus();
+                        }
+                        document.getElementById('basicInfoSuccessMessage').classList.remove('show');
+                    }, 2000);
+
+                } else {
+                    throw new Error(data.msg || '保存失败');
+                }
+
+            } catch (error) {
+                document.getElementById('submitError').textContent = error.message || '保存失败，请重试';
+                document.getElementById('submitError').classList.add('show');
+            } finally {
+                // 重新启用按钮
+                saveBtn.disabled = false;
+                saveBtn.textContent = '保存基本信息';
+            }
+        }
+
+        // 提交资质申请
+        async function submitQualification() {
+            // 检查用户类型，只有卖家可以提交
+            const userType = localStorage.getItem('userType') || 'SELLER';
+            if (userType !== 'SELLER') {
+                showError('submit', '只有卖家可以提交资质申请');
+                return;
+            }
+
+            console.log('submitQualification被调用，用户类型:', userType);
+
+            // 清除之前的错误和反馈
+            clearError('submit');
+            hideFeedback();
+
+            // 获取基本信息
+            const shopName = document.getElementById('shopName').value.trim();
+            const businessLicense = document.getElementById('businessLicense').value.trim();
+            const legalPersonId = document.getElementById('legalPersonId').value.trim();
+            const shopAddress = document.getElementById('shopAddress').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            // 验证基本信息（email选填）
+            if (!shopName || !businessLicense || !legalPersonId || !shopAddress || !phone) {
+                showError('submit', '请填写所有带*的必填字段');
+                return;
+            }
+
+            // 获取当前卖家信息，检查文件上传记录
+            let serverProfile = {};
+            try {
+                serverProfile = await getSellerProfileForValidation();
+            } catch (error) {
+                console.error('获取卖家信息失败:', error);
+            }
+
+            console.log('从服务器获取的卖家资料:', serverProfile);
+            console.log('本地文件变量:', { businessLicenseFile: businessLicenseFile, legalPersonIdFile: legalPersonIdFile });
+
+            // 判断文件是否已存在：服务端有记录 或 本地有新上传
+            const hasBusinessLicense = !!serverProfile.businessLicenseFileUrl || !!businessLicenseFile;
+            const hasLegalPersonId = !!serverProfile.legalPersonIdFileUrl || !!legalPersonIdFile;
+
+            console.log('文件存在检查结果:', { hasBusinessLicense, hasLegalPersonId });
+
+            // 文件上传条件：两个文件都必须存在
+            if (!hasBusinessLicense && !hasLegalPersonId) {
+                showError('submit', '请上传营业执照文件和法人身份证文件');
+                return;
+            }
+            if (!hasBusinessLicense) {
+                showError('submit', '请上传营业执照文件');
+                return;
+            }
+            if (!hasLegalPersonId) {
+                showError('submit', '请上传法人身份证文件');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('submitBtn').disabled = true;
+
+            try {
+                // 1. 提交全部基本信息到 seller-profile 接口
+                showFeedback('正在保存基本信息...', 'info');
+                const response = await fetch(`${BASE_URL}/user/seller-profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        shopName: shopName,
+                        businessLicense: businessLicense,
+                        legalPersonId: legalPersonId,
+                        shopAddress: shopAddress,
+                        phone: phone,
+                        email: email
+                    })
+                });
+
+                const profileData = await response.json();
+                if (profileData.code !== 1) {
+                    throw new Error(profileData.msg || '保存基本信息失败');
+                }
+
+                showFeedback('基本信息保存成功！', 'success');
+
+                // 2. 上传文件（仅有新选文件时才上传）
+                showFeedback('正在上传文件...', 'info');
+                const uploadPromises = [];
+
+                if (businessLicenseFile) {
+                    console.log('准备上传营业执照文件:', businessLicenseFile);
+                    uploadPromises.push(uploadFile('businessLicense', businessLicenseFile));
+                } else {
+                    console.log('营业执照文件为空，跳过上传');
+                }
+
+                if (legalPersonIdFile) {
+                    console.log('准备上传法人身份证文件:', legalPersonIdFile);
+                    uploadPromises.push(uploadFile('legalPersonIdFile', legalPersonIdFile));
+                } else {
+                    console.log('法人身份证文件为空，跳过上传');
+                }
+
+                console.log('上传任务数量:', uploadPromises.length);
+                await Promise.all(uploadPromises);
+
+                // 3. 显示最终成功消息并重新加载
+                showFeedback('资质申请提交成功！状态已更新，正在刷新页面...', 'success', 3000);
+
+                setTimeout(() => {
+                    loadSellerProfile();
+                    loadCertificationStatus();
+                    // 清除反馈
+                    hideFeedback();
+                }, 1000);
+
+            } catch (error) {
+                showError('submit', error.message || '提交失败，请重试');
+                showFeedback('提交失败：' + (error.message || '请重试'), 'error', 5000);
+            } finally {
+                // 隐藏加载状态
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        // 上传单个文件
+        async function uploadFile(fileType, file) {
+            console.log('uploadFile被调用:', { fileType, file: file?.name, fileSize: file?.size });
+
+            // 将前端使用的文件类型映射为后端要求的文件类型
+            const fileTypeMap = {
+                'businessLicense': 'BUSINESS_LICENSE',
+                'legalPersonIdFile': 'LEGAL_PERSON_ID'
+            };
+
+            const backendFileType = fileTypeMap[fileType] || fileType;
+
+            console.log('文件类型映射:', { fileType, backendFileType });
+
+            // 使用与index.html相同的方式创建FormData
+            const formData = new FormData();
+            formData.set("fileType", backendFileType);
+            formData.set("file", file);
+
+            console.log('FormData准备完成，准备上传');
+
+            try {
+                // 使用与index.html相同的请求方式
+                const response = await fetch(`${BASE_URL}/user/seller-profile/files`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: formData
+                });
+
+                console.log('上传响应状态:', response.status);
+
+                const data = await response.json();
+                console.log('上传响应数据:', data);
+
+                if (data.code !== 1) {
+                    throw new Error(`${fileType}上传失败: ${data.msg}`);
+                }
+
+                console.log('上传成功:', data);
+                return data;
+            } catch (error) {
+                console.error('上传错误:', error);
+                throw error;
+            }
+        }
+    </script>
+</body>
+</html>
